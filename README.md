@@ -1,0 +1,31 @@
+# 지구 이상현상 지도
+
+지구과학 이상현상과 특이 현상 48가지를 3D 지구본에서 눌러 보며 배우는 사이트입니다. 핀을 누르면 원리를 보여 주는 입체 모형과 자세한 설명이 나오고, 34곳은 실제 위성사진 속 장소까지 들어가 볼 수 있습니다.
+
+## 파일
+
+| 파일 | 내용 |
+|---|---|
+| `index.html` | 화면 구성과 디자인 |
+| `data.js` | 현상 26가지의 기본 설명과 출처 |
+| `detail.js` | 추가 현상 22가지와, 48가지 전체의 수치·기록·오해·탐구 질문 |
+| `app.js` | 검색, 분류, 설명 패널, 엘니뇨 모형 |
+| `realmap.js` | 실제 위성지도 지구본과 실제 장소 좌표 |
+| `models.js` | 현상별 입체 모형과 핀 |
+| `globe.js` | 지도 서버를 쓸 수 없을 때 나오는 예비용 지구본 |
+
+설치나 빌드 없이 `index.html`을 열면 됩니다. 인터넷 연결이 필요합니다.
+
+## 지도 자료와 라이브러리
+
+- [Sentinel-2 cloudless](https://cloudless.eox.at) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. **비상업적 용도로만 쓸 수 있습니다.**
+- NASA GIBS Blue Marble
+- Mapzen Terrain Tiles (AWS Open Data)
+- 지명: [OpenFreeMap](https://openfreemap.org) © OpenMapTiles, © OpenStreetMap 기여자
+- MapLibre GL JS, three.js, three-globe(예비용 지구 그림), D3, TopoJSON, Datamaps
+
+## 알아 둘 점
+
+- 입체 모형은 원리를 보여 주는 그림이라 크기와 높이가 실제와 다릅니다.
+- 현상별 출처는 사이트의 각 설명 아래에 있습니다. 일부 연도와 수치는 일반적으로 알려진 내용이므로 인용하기 전에 출처에서 확인하세요.
+- 엘니뇨 상황은 2026년 12월 10일 NOAA 발표 기준입니다.

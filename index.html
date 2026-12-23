@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지구 이상현상 지도</title>
+<meta name="description" content="지구과학 이상현상 48가지를 실제 위성지도 지구본에서 눌러 보며 배우는 사이트">
+<meta property="og:title" content="지구 이상현상 지도">
+<meta property="og:description" content="지구과학 이상현상 48가지를 실제 위성지도 지구본에서 눌러 보며 배웁니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b4f5e'/%3E%3Cpath d='M9 8q6-3 9 1t-2 6-5 6-4-6 2-7zM20 17q5-1 5 2t-5 5z' fill='%23f3f1ea'/%3E%3Ccircle cx='21' cy='11' r='4' fill='%23ff7a59'/%3E%3C/svg%3E">
+<meta name="claude:search" content="지구과학 이상현상 48가지를 3D 지구본에 표시한 한국어 학습 사이트. 지구본을 돌려 핀을 누르면 현상이 움직이는 입체 모형으로 나타나고 원리, 수치, 기록, 오해, 탐구 질문, 출처를 읽을 수 있다. 분류 필터와 검색, 엘니뇨 단면 모형이 있다. 우주에 뜬 위성사진 지구본. 인터랙티브 지구본, 지구과학 탐구 자료.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#06222a);--ink:light-dark(#0c262d,#eaf4f2);--soft:light-dark(#48626a,#a9c3c6);
+  --line:light-dark(#c9d6d6,#24505b);--panel:light-dark(#ffffff,#0a2e38);
+  --sea:#0b4f5e;--sea2:#0f6374;--land:#f3f1ea;--dark:#0c262d;
+  --air:#ffd23f;--ocean:#5fd0ff;--ground:#ff7a59;--space:#c9a6ff;--form:#ff9fc4}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Do Hyeon","Malgun Gothic",sans-serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ff7a59;outline-offset:2px}
+a{color:inherit}
+.wrap{padding-inline:max(16px,2.4vw)}
+
+header{background:var(--sea);color:#fff;padding-block:20px 14px}
+.top{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,4.2vw,50px)}
+.top p{max-width:46ch;color:#d5e8ea;margin-top:6px}
+.search{position:relative;flex:0 1 300px}
+.search input{width:100%;height:46px;border:2px solid #fff;border-radius:6px;background:#fff;color:var(--dark);padding:0 14px;font-size:16px}
+.search input::placeholder{color:#5a7177}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.filters button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border-radius:22px;border:2px solid transparent;background:var(--c);color:var(--dark);font-weight:500}
+.filters button[aria-pressed=false]{background:transparent;border-color:#5c94a0;color:#d5e8ea}
+.filters button[aria-pressed=false] svg{opacity:.55}
+.filters svg{width:26px;height:26px;flex:none}
+.filters .kind{padding:0 14px;background:#fff}
+.filters i{width:1px;background:#3d7a87;margin:4px 6px}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 450px;height:clamp(600px,calc(100vh - 205px),940px);background:#02090c}
+.map{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 55%,#0a2c38 0,#04151b 48%,#02090c 80%)}
+#globe{position:absolute;inset:0;cursor:grab;user-select:none;-webkit-user-select:none}
+#globe:active{cursor:grabbing}
+#globe canvas{display:block;width:100%;height:100%}
+.real{position:absolute!important;inset:0}
+.stars{position:absolute;inset:0;object-fit:cover}
+.maplibregl-ctrl-attrib{font-size:12px;color:#123}
+.maplibregl-ctrl-attrib a{color:#123}
+#pins{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.zoom,#cap{z-index:2}
+.pin{z-index:1;position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;pointer-events:auto;color:#fff}
+.pin[hidden]{display:none}
+.pin svg{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid var(--dark);box-shadow:0 2px 6px #0008}
+.pin path{fill:none;stroke:var(--dark);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pin::before{content:"";position:absolute;inset:-17px}
+.pin span{position:absolute;left:18px;top:-12px;white-space:nowrap;font-size:14px;line-height:24px;font-weight:500;text-shadow:0 0 3px #001a22,0 0 3px #001a22,0 1px 5px #001a22,0 0 9px #001a22}
+.pin.left span{left:auto;right:18px}
+.pin.bare span,.pin.dot span{display:none}
+.pin.dot svg{left:-6px;top:-6px;width:12px;height:12px;border-width:1.5px}
+.pin.dot{z-index:0}
+.pin.dot path{display:none}
+.pin.dot::before{inset:-9px}
+.pin:hover{z-index:3}
+.pin:hover span{display:block}
+.pin.on{z-index:2}
+.pin.on svg{left:-19px;top:-19px;width:38px;height:38px;border-width:3px}
+.pin.on span{left:25px;font-size:17px;font-weight:700}
+.pin.on.below svg{display:none}
+.pin.on.below span{left:0;top:0;transform:translateX(-50%);background:var(--c);color:var(--dark);text-shadow:none;padding:2px 12px;border-radius:5px}
+.pin:focus-visible{outline:none}
+.pin:focus-visible svg,.pin:focus-visible span{outline:3px solid #fff;outline-offset:1px}
+.zoom{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:6px}
+.zoom button{min-width:46px;height:44px;border:0;border-radius:6px;background:#fff;color:var(--dark);font-size:22px;line-height:1}
+.zoom #zr,.zoom .t{font-size:14px;font-weight:700}
+.zoom button[aria-pressed=false]{background:#1b4552;color:#d5e8ea}
+#cap{position:absolute;left:16px;right:16px;bottom:14px;margin:auto;width:fit-content;max-width:min(620px,calc(100% - 32px));background:#04151be0;color:#fff;border-radius:6px;padding:9px 16px;font-size:15px;line-height:1.5;text-align:center;pointer-events:none}
+#real{pointer-events:auto;margin-top:8px;min-height:44px;border:0;border-radius:6px;background:#fff;color:var(--dark);font-weight:700;padding:0 18px}
+#real[hidden]{display:none}
+#cap small{color:#a9c3c6;font-size:13px;display:block}
+#nomap{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:#fff;pointer-events:none}
+
+.panel{background:var(--panel);overflow-y:auto;display:flex;flex-direction:column}
+.head{background:var(--c);color:var(--dark);padding:20px 22px 18px}
+.head h2{font-size:34px;margin:2px 0 8px}
+.head .place{font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tags span{background:var(--dark);color:#fff;border-radius:4px;padding:2px 9px;font-size:14px}
+.body{padding:20px 22px;display:grid;gap:20px}
+.fig b{display:block;font:400 44px/1.05 "Do Hyeon","Malgun Gothic",sans-serif}
+.fig span{color:var(--soft);font-size:15px}
+.body h3{font-size:21px;margin-bottom:6px}
+.body ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.body li{counter-increment:s;position:relative;padding:0 0 12px 38px}
+.body li::before{content:counter(s);position:absolute;left:0;top:1px;width:25px;height:25px;border-radius:50%;background:var(--c);color:var(--dark);font-weight:700;font-size:14px;display:grid;place-items:center}
+.body li:not(:last-child)::after{content:"";position:absolute;left:12px;top:29px;bottom:1px;width:2px;background:var(--c)}
+.big{font-size:17px}
+dl{margin:0;border-top:2px solid var(--c)}
+dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}
+dt{color:var(--soft)}
+dd{margin:0;font-weight:500}
+.time div{grid-template-columns:118px minmax(0,1fr)}
+.time dt{color:var(--ink);font-weight:700}
+.time dd{font-weight:400}
+.myth .no{color:var(--soft);text-decoration:line-through;text-decoration-color:#ff7a59;text-decoration-thickness:2px;margin-bottom:4px}
+.ask{background:var(--c);color:var(--dark);border-radius:6px;padding:14px 16px 16px}
+.gm{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none}
+.rel{display:grid;gap:8px}
+.rel button{display:block;text-align:start;border:1px solid var(--line);background:none;border-radius:6px;padding:9px 12px;min-height:44px}
+.rel button:hover{border-color:currentColor}
+.rel small{display:block;color:var(--soft);font-size:14px;line-height:1.45}
+.src{font-size:14px;color:var(--soft)}
+.src a{display:inline-block;padding:4px 10px 4px 0}
+.nav{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--panel)}
+.nav button{border:0;background:none;min-height:52px;padding:6px 16px;font-size:15px;text-align:start}
+.nav button+button{text-align:end;border-inline-start:1px solid var(--line)}
+.nav button:hover{background:light-dark(#edf4f3,#113c48)}
+
+section{padding-block:clamp(36px,5vw,68px)}
+section>.in{max-width:1240px;margin-inline:auto}
+section h2{font-size:clamp(28px,3.4vw,40px)}
+.lead{max-width:62ch;margin-top:10px;color:var(--soft)}
+#lab{width:100%;height:clamp(290px,34vw,400px);display:block;margin-top:22px;border-radius:6px}
+#lab text{font:500 14px "IBM Plex Sans KR","Malgun Gothic",sans-serif}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:16px}
+.ctrl label{font-weight:500}
+.ctrl input{flex:1 1 260px;height:44px;accent-color:#ff7a59}
+.ctrl button{min-height:44px;border:1px solid var(--line);background:none;border-radius:6px;padding:0 14px}
+.ctrl button:hover{border-color:currentColor}
+.out{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:18px 28px;margin-top:20px}
+.out b{display:block;font:400 21px/1.2 "Do Hyeon","Malgun Gothic",sans-serif;margin-bottom:4px}
+.out .big{font-size:32px}
+.note{font-size:14px;color:var(--soft);margin-top:18px;max-width:80ch}
+
+.all{background:light-dark(#e3f0ee,#0a2e38)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;margin-top:16px;max-width:980px}
+.two b{display:block;font:400 22px/1.3 "Do Hyeon","Malgun Gothic",sans-serif}
+#list{columns:3 290px;column-gap:28px;margin-top:30px}
+.grp{break-inside:avoid;margin-bottom:26px}
+.grp h3{background:var(--c);color:var(--dark);font-size:22px;padding:9px 12px;border-radius:6px 6px 0 0}
+.grp button{display:flex;gap:12px;justify-content:space-between;align-items:baseline;width:100%;min-height:44px;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:var(--panel);text-align:start}
+.grp button:hover{background:light-dark(#f2f8f7,#113c48)}
+.grp button b{font-weight:500}
+.grp button span{color:var(--soft);font-size:14px;text-align:end}
+#none{margin-top:24px}
+footer{background:var(--sea);color:#d5e8ea;padding-block:28px;font-size:15px}
+footer p{max-width:84ch}
+footer p+p{margin-top:8px}
+
+@media(max-width:940px){
+  .stage{display:block;height:auto}
+  .map{height:min(68vh,560px);min-height:400px}
+  .panel{overflow:visible}
+  .nav{position:static}
+  .zoom{flex-direction:row;left:10px;top:10px}
+  .out{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+  .two,.out{grid-template-columns:1fr}
+  .filters{gap:6px}
+  .filters i{display:none}
+  .head h2{font-size:30px}
+  .zoom button{min-width:44px;padding:0 6px}
+  #cap{font-size:14px;padding:7px 12px;bottom:8px}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="top">
+    <div>
+      <h1>지구 이상현상 지도</h1>
+      <p id="intro">지구본을 끌어 돌리고 핀을 눌러 보세요. 실제 위성사진 속 그 장소까지 들어가 볼 수 있습니다.</p>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="현상이나 지역 찾기" aria-label="현상이나 지역 찾기" autocomplete="off"></div>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="지구본에 표시할 현상 고르기"></div>
+</header>
+
+<main>
+<div class="stage" id="stage">
+  <div class="map">
+    <div id="globe" role="group" aria-label="돌려 볼 수 있는 3D 지구본"><div id="pins"></div></div>
+    <div id="nomap">지구본을 불러오는 중입니다.</div>
+    <div class="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button><button id="zr">전체</button></div>
+    <div id="cap"><p id="capt"></p><button id="real" hidden>실제 장소로 들어가기</button></div>
+  </div>
+  <article class="panel" id="panel" aria-live="polite"></article>
+</div>
+
+<section class="wrap"><div class="in">
+  <h2>엘니뇨를 직접 만들어 보기</h2>
+  <p class="lead">적도 태평양을 옆에서 자른 모습입니다. 막대를 움직이면 무역풍, 따뜻한 물, 비구름이 함께 어떻게 달라지는지 볼 수 있습니다.</p>
+  <svg id="lab" role="img" aria-label="적도 태평양 단면 모식도"></svg>
+  <div class="ctrl">
+    <label for="anom">중앙 태평양 수온 편차</label>
+    <input id="anom" type="range" min="-2" max="3" step="0.1" value="2.3">
+    <button data-a="-1.5">라니냐</button><button data-a="0">평상시</button><button data-a="2.3">2026년 11월</button>
+  </div>
+  <div class="out" id="out" aria-live="polite"></div>
+  <p class="note">원리를 보여 주려고 단순하게 그린 모식도로, 깊이와 기울기는 실제 비율이 아닙니다. 지역별 영향은 자주 나타나는 경향이며 해마다 다를 수 있습니다.</p>
+</div></section>
+
+<section class="wrap all"><div class="in">
+  <h2>현상 <span id="count">48</span>가지 한눈에 보기</h2>
+  <div class="two">
+    <p><b>평소와 달라진 현상</b>오랜 평균이나 정상 상태에서 벗어난 일입니다. 엘니뇨나 열돔처럼 ‘얼마나 벗어났는가’가 핵심입니다.</p>
+    <p><b>그곳만의 특이 현상</b>드물고 신기하지만 그 지역의 조건에서는 자연스럽게 되풀이되는 일입니다. ‘왜 하필 그곳인가’가 핵심입니다.</p>
+  </div>
+  <div id="list"></div>
+  <p id="none" hidden>찾는 현상이 없습니다. 검색어를 바꾸거나 위의 분류를 다시 켜 보세요.</p>
+</div></section>
+</main>
+
+<footer class="wrap">
+  <p>각 설명의 수치는 현상마다 적어 둔 출처를 따랐고, 자료마다 값이 다르면 범위나 ‘약’으로 적었습니다. 진행 중인 엘니뇨 정보는 2026년 12월 10일 NOAA 발표 기준입니다.</p>
+  <p>지구본 위의 모형은 원리를 보여 주는 그림으로 크기와 높이가 실제와 다르고, 색으로 칠한 구역은 대략적인 위치입니다. 지도 자료: Sentinel-2 cloudless(EOX, 수정된 코페르니쿠스 센티넬 자료 2020), NASA GIBS Blue Marble, Mapzen 지형 타일, 지명은 OpenFreeMap © OpenMapTiles, OpenStreetMap 기여자.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="detail.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="models.js"></script>
+<script src="globe.js"></script>
+<script src="realmap.js"></script>
+<script src="app.js"></script>
+<script>startMap()</script>
+</body>
+</html>
