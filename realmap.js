@@ -133,7 +133,7 @@ let t0=0;(function turnLoop(t){requestAnimationFrame(turnLoop);const dt=Math.min
 const ro=new ResizeObserver(()=>{W=box.clientWidth;H=box.clientHeight;map.resize();if(!touched)map.jumpTo({zoom:fit()+lift(map.getCenter().lat)})});ro.observe(box);
 const fold=()=>el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
 map.once('load',()=>{layer.style.visibility='';onReady(true);fold();map.once('idle',fold)});layer.style.visibility='hidden';
-map.once('style.load',()=>{ready=true;map.addLayer(layer3);M.build(first);P.refresh();if(current()!=='el-nino')select(D.find(d=>d.id===current()))});
+map.once('style.load',()=>{ready=true;map.addLayer(layer3);M.build(first);P.refresh();if(!place&&current()!=='el-nino')select(D.find(d=>d.id===current()))});
 const names=v=>['n-sea','n-country','n-city','n-town','n-peak'].forEach(l=>map.setLayoutProperty(l,'visibility',v?'visible':'none'));let nameOn=true;
 return{refresh:()=>{P.refresh();map.triggerRepaint()},select,goPlace,hasPlace:id=>!!REAL[id],hint:id=>REAL[id][4],
   zoomIn:()=>{touched=true;map.zoomIn()},zoomOut:()=>{touched=true;map.zoomOut()},
