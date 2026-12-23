@@ -46,7 +46,7 @@ function drawDist(){
 }
 function dots(s){document.querySelectorAll('#dist button').forEach(b=>{b.classList.toggle('off',!s.some(d=>d.id===b.dataset.go));b.classList.toggle('now',b.dataset.go===cur)})}
 /* 메뉴 열고 닫기 */
-const narrow=()=>innerWidth<=940;
+const narrow=()=>innerWidth<1240;
 function menu(open){
   const d=$('#drawer');d.classList.toggle('open',open);d.inert=!open;$('#menu').setAttribute('aria-expanded',open);
   if(globe&&globe.pad)globe.pad(open&&!narrow()?380:0);

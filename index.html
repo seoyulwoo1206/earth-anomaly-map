@@ -251,7 +251,13 @@ footer{background:var(--night);color:var(--dim);padding-block:28px;font-size:15p
 footer p{max-width:84ch}
 footer p+p{margin-top:8px}
 
-@media(min-width:941px){#cap{transition:left .28s}#drawer.open~#cap{left:380px;max-width:min(560px,calc(100% - 510px))}}
+@media(min-width:1240px){#cap{transition:left .28s}#drawer.open~#cap{left:380px;max-width:min(560px,calc(100% - 510px))}}
+/* 지도 칸이 좁으면 메뉴를 화면 위로 겹쳐 띄운다. app.js의 narrow와 같은 너비 */
+@media(max-width:1239.98px){
+  #drawer{position:fixed;z-index:30;width:min(400px,92vw)}
+  #scrim{display:block;position:fixed;inset:0;z-index:29;background:#02090cb3;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  #drawer.open~#scrim{opacity:1;visibility:visible}
+}
 @media(max-width:940px){
   .stage{display:block;height:auto}
   .map{height:min(72vh,600px);min-height:440px}
@@ -261,9 +267,6 @@ footer p+p{margin-top:8px}
   .tools{bottom:auto;top:10px;right:10px}
   #opts{bottom:auto;top:0}
   #cap{max-width:calc(100% - 20px);bottom:10px}
-  #drawer{position:fixed;z-index:30;width:min(400px,92vw)}
-  #scrim{display:block;position:fixed;inset:0;z-index:29;background:#02090cb3;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
-  #drawer.open~#scrim{opacity:1;visibility:visible}
   #intro{display:none}
 }
 @media(max-width:560px){
