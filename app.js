@@ -199,7 +199,7 @@ drawDist();list();panel();
 const reach=(...urls)=>new Promise(ok=>{let left=urls.length;setTimeout(()=>ok(true),1500);urls.forEach(u=>{const i=new Image;i.onload=()=>ok(true);i.onerror=()=>--left||ok(false);i.src=u})});
 function bar(){
   const has=globe&&globe.hasPlace&&globe.hasPlace(cur),i=inPlace&&globe.info();
-  $('#real').hidden=!has;$('#real').classList.toggle('back',!!inPlace);$('#real span').textContent=inPlace?'지구본으로 돌아가기':has&&globe.hasObs(cur)?'그날의 관측 사진 보기':'실제 장소로 들어가기';
+  $('#real').hidden=!has;$('#real').classList.toggle('back',!!inPlace);$('#real span').textContent=inPlace?'지구본으로 돌아가기':has&&globe.hasObs(cur)?'그날의 관측 사진 보기':SEEN.includes(cur)?'실제 장소로 들어가기':'일어난 지역 보기';
   $('#modes').innerHTML=i?i.modes.map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===i.mode}">${t}</button>`).join(''):'';
   if(i)$('#capt').innerHTML=`${i.text} <small>${i.note}</small>`;
 }
