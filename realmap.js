@@ -115,12 +115,11 @@ function goPlace(id){
   touched=true;setPlace(id,OBS[id]?'obs':'land');flyMode(3800);
 }
 function setMode(m){const jump=(m==='land')!==(mode==='land');setPlace(place,m);if(jump)flyMode(2600)}
-const day=d=>{const[y,m,x]=d.split('-');return`${y}년 ${+m}월 ${+x}일`};
 function info(){
   const o=OBS[place];
   return{text:mode==='land'?REAL[place][4]:mode==='cmp'?o.ct:o.t,
-    note:mode==='land'?'2020년에 찍은 위성사진과 실제 지형입니다. 산의 높이는 1.35배로 강조했습니다.':`${day(mode==='cmp'?o.c:o.d)} NASA 위성 관측 자료`,
-    modes:!o?[]:[['obs',day(o.d)],...(o.c?[['cmp','비교: '+day(o.c)]]:[]),...(REAL[place]?[['land','땅의 모습']]:[])],mode};
+    note:mode==='land'?'2020년에 찍은 위성사진과 실제 지형입니다. 산의 높이는 1.35배로 강조했습니다.':`${dayText(mode==='cmp'?o.c:o.d)} NASA 위성 관측 자료`,
+    modes:!o?[]:[['obs',dayText(o.d)],...(o.c?[['cmp','비교: '+dayText(o.c)]]:[]),...(REAL[place]?[['land','땅의 모습']]:[])],mode};
 }
 // 솟은 지형은 가까이 갔을 때만 켠다
 let ter=false;

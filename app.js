@@ -21,6 +21,40 @@ function list(){
   $('#none').hidden=s.length>0;
 }
 const gm=d=>{const r=REAL[d.id];return r?`center=${r[1]},${r[0]}&zoom=${Math.min(18,Math.round(r[2])+3)}`:`center=${d.p[1]},${d.p[0]}&zoom=5`};
+/* 설명 칸 속 작은 위성지도: 지도 타일 그림을 이어 붙인다 */
+const GIBS='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/';
+const merc=(lo,la)=>{const s=Math.sin(la*Math.PI/180);return[(lo+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
+function tiles([cx,cy],z,w,h,src,max){
+  const Z=Math.max(0,Math.min(max,Math.round(z))),n=2**Z,S=256*2**(z-Z),x=cx*n,y=cy*n;let out='';
+  for(let i=Math.floor(x-w/2/S);i<=Math.floor(x+w/2/S);i++)for(let j=Math.floor(y-h/2/S);j<=Math.floor(y+h/2/S);j++)
+    if(j>=0&&j<n)out+=`<img alt="" src="${src(Z,((i%n)+n)%n,j)}" style="left:calc(50% + ${((i-x)*S).toFixed(1)}px);top:calc(50% + ${((j-y)*S).toFixed(1)}px);width:${(S+.6).toFixed(1)}px;height:${(S+.6).toFixed(1)}px">`;
+  return out;
+}
+function mini(d){
+  const o=OBS[d.id],p=REAL[d.id];if(!o&&!p)return'';
+  const land=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/${z}/${y}/${x}.jpg`,
+    blue=(z,x,y)=>`${GIBS}BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/${z}/${y}/${x}.jpeg`,
+    obs=t=>(z,x,y)=>`${GIBS}${o.l}/default/${t}/GoogleMapsCompatible_Level${o.z}/${z}/${y}/${x}.${o.l===COLOR?'jpg':'png'}`;
+  const box=(c,z,w,h,layers,marks,label,names)=>{
+    const k=256*2**z,m0=merc(...c),cx=m0[0],cy=Math.max(h/2/k,Math.min(1-h/2/k,m0[1])),used=[],half=w>300?184:w/2;
+    const dots=marks.map(([a,b,t])=>{const m=merc(a,b),x=(m[0]-cx)*k,y=(m[1]-cy)*k,len=names?t.length*12+20:0,left=x+18+len>half;
+      // 옆에 자리가 없으면 동그라미 위에 놓는다
+      const up=left&&x-18-len<-half,q=up?[x-len/2,x+len/2,y-40,y+12]:left?[x-18-len,x+12,y-13,y+13]:[x-12,x+18+len,y-13,y+13];
+      if(Math.abs(x)>half-10||Math.abs(y)>h/2-12||q[0]<-half||q[1]>half||q[2]<-h/2||used.some(u=>q[0]<u[1]&&q[1]>u[0]&&q[2]<u[3]&&q[3]>u[2]))return'';
+      used.push(q);
+      return`<i class="${up?'u':left?'l':''}" style="left:calc(50% + ${x.toFixed(1)}px);top:calc(50% + ${y.toFixed(1)}px)">${names?`<b>${t}</b>`:''}</i>`}).join('');
+    return`<span class="mini" style="height:${h}px">${layers.map(([f,m])=>tiles([cx,cy],z,w,h,f,m)).join('')}${dots}${label?`<em>${label}</em>`:''}</span>`};
+  let maps,note;
+  if(o){
+    const c=[o.v[0],o.v[1]],z=o.v[2]+Math.log2(Math.cos(o.v[1]*Math.PI/180))-(o.c?.75:0),L=t=>o.l===COLOR?[[obs(t),o.z]]:[[blue,8],[obs(t),o.z]];
+    maps=o.c?box(c,z,230,190,L(o.d),o.m.slice(0,1),dayText(o.d))+box(c,z,230,190,L(o.c),o.cm.slice(0,1),dayText(o.c)):box(c,z,460,230,L(o.d),o.m,dayText(o.d),true);
+    note=(o.c?`동그라미는 ‘${o.m[0][2]}’ 자리입니다. `:'')+'자료: NASA';
+  }else{
+    // 짚어 줄 첫 번째 곳이 보일 때까지 넓힌다
+    let z=p[2];const m=merc(...MARK[d.id][0]),q=merc(p[0],p[1]);while(z>2&&(Math.abs(m[1]-q[1])*256*2**z>70||Math.abs(m[0]-q[0])*256*2**z>150))z-=.25;
+    maps=box(p,z,460,230,[[land,15]],MARK[d.id],'',true);note='2020년 위성사진: Sentinel-2 cloudless, EOX'}
+  return`<figure class="sat"><button data-sat aria-label="${d.n} 위성지도 크게 보기">${maps}</button><figcaption>${note} · 눌러서 크게 보기</figcaption></figure>`;
+}
 function caption(){const x=X[cur];$('#capt').innerHTML=x.v+(x.fx==='none'?'':' <small>알아보기 쉽게 실제보다 훨씬 크게 만든 모형입니다.</small>')}
 function panel(){
   const d=by[cur], s=shown().includes(d)?shown():D, i=s.indexOf(d), a=s[(i-1+s.length)%s.length], b=s[(i+1)%s.length];
@@ -30,6 +64,7 @@ function panel(){
   el.innerHTML=`<div class="head"><p class="place">${d.place}</p><h2>${d.n}</h2><div class="tags"><span>${KIND[d.k]}</span><span>${SURE[d.s]}</span></div></div>
   <div class="body"><p class="big">${d.w}</p>
   <p class="fig"><b>${d.f[0]}</b><span>${d.f[1]}</span></p>
+  ${mini(d)}
   <div><h3>왜 일어날까</h3><ol>${d.y.map(x=>`<li>${x}</li>`).join('')}</ol></div>
   <div><h3>한 걸음 더</h3><p>${d.e}</p></div>
   <div><h3>자세한 수치</h3><dl>${x.t.map(row).join('')}</dl></div>
@@ -42,6 +77,9 @@ function panel(){
   <p class="src">출처<br>${d.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' ')}</p></div>
   <div class="nav"><button data-go="${a.id}">← ${a.n}</button><button data-go="${b.id}">${b.n} →</button></div>`;
   el.scrollTop=0;
+  // 위성사진을 받을 수 없는 곳(claude.ai 링크 등)에서는 빈 상자를 남기지 않는다
+  const f=el.querySelector('.sat');
+  if(f){let ok=0,left=f.querySelectorAll('img').length;const end=()=>{if(!--left&&!ok)f.remove()};f.querySelectorAll('img').forEach(i=>{i.onload=()=>{ok++;end()};i.onerror=()=>{i.remove();end()}})}
 }
 function go(id,fromList){
   if(!by[id])return;
@@ -52,6 +90,7 @@ function go(id,fromList){
   if(fromList)$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-sat]')&&globe&&globe.goPlace){if(!inPlace)globe.goPlace(cur);$('#stage').scrollIntoView({behavior:'smooth'})}
   const g=e.target.closest('[data-go]'), f=e.target.closest('#filters button');
   if(g)go(g.dataset.go,!!g.closest('#list'));
   if(f){
