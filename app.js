@@ -108,7 +108,8 @@ const h0=location.hash.slice(1);if(by[h0])cur=h0;
 filters();list();panel();
 
 /* 지구본: 실제 지도 서버에 닿으면 실제 지도로, 아니면 예비용 지구본으로 시작 */
-const reach=u=>new Promise(ok=>{const i=new Image;setTimeout(()=>ok(false),6000);i.onload=()=>ok(true);i.onerror=()=>ok(false);i.src=u});
+// 한 곳이라도 응답하면 실제 지도를 쓴다. 느린 것과 막힌 것을 구별하려고 넉넉히 기다린다
+const reach=(...urls)=>new Promise(ok=>{let left=urls.length;setTimeout(()=>ok(false),20000);urls.forEach(u=>{const i=new Image;i.onload=()=>ok(true);i.onerror=()=>--left||ok(false);i.src=u})});
 function bar(){
   const has=globe&&globe.hasPlace&&globe.hasPlace(cur);
   $('#real').hidden=!has;$('#real').textContent=inPlace?'지구본으로 돌아가기':'실제 장소로 들어가기';
@@ -119,7 +120,7 @@ window.startMap=async()=>{
   const n=$('#nomap'), done=ok=>{if(ok)n.remove();else n.textContent='지구본을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요. 설명과 목록은 그대로 볼 수 있습니다.'};
   const o={box:$('#globe'),layer:$('#pins'),shown,current:()=>cur,go,onReady:done,onPlace:id=>{inPlace=id;if(!id)caption();bar()}};
   try{
-    const real=window.maplibregl&&await reach('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/0/0/0.jpg');
+    const real=window.maplibregl&&await reach('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/0/0/0.jpg','https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/0/0/0.jpeg');
     if(!real)$('#intro').textContent='지구본을 끌어 돌리고 핀을 눌러 보세요. 그곳에서 일어나는 일이 입체 모형으로 나타납니다.';
     globe=(real?startMapGlobe:startGlobe)(o);
     $('#zi').onclick=globe.zoomIn;$('#zo').onclick=globe.zoomOut;$('#zr').onclick=globe.reset;
