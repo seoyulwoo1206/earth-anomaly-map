@@ -13,7 +13,7 @@ const first=D.find(d=>d.id===current()),start=current()==='el-nino'?[178,14]:[fi
 const map=new maplibregl.Map({container:el,center:start,zoom:fit()+lift(start[1]),minZoom:-1,maxZoom:15.4,maxPitch:75,
   localIdeographFontFamily:'"IBM Plex Sans KR","Malgun Gothic",sans-serif',attributionControl:false,canvasContextAttributes:{antialias:true},
   style:{version:8,projection:{type:'globe'},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,5,1,8,0],'sky-color':'#7db9e0','horizon-color':'#dcecf5','fog-color':'#dcecf5','sky-horizon-blend':.6,'fog-ground-blend':.85},
+    sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,.9,2.4,.75,3.6,.32,6,.3,8,0],'sky-color':'#7db9e0','horizon-color':'#dcecf5','fog-color':'#dcecf5','sky-horizon-blend':.6,'fog-ground-blend':.85},
     sources:{
       nasa:{type:'raster',tiles:['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'],tileSize:256,maxzoom:8,attribution:'NASA GIBS Blue Marble'},
       s2:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:15,attribution:'<a href="https://cloudless.eox.at" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020)'},
@@ -35,8 +35,10 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera();
 scene.add(cam,new T.AmbientLight(0xffffff,.62));
 const sun=new T.DirectionalLight(0xfff4e0,.95);sun.position.set(-1.6,1.5,1.2);cam.add(sun);
 // 지구 뒤쪽의 모형이 비치지 않게 막는 투명한 공
-const mask=new T.Mesh(new T.SphereGeometry(.997,128,64),new T.MeshBasicMaterial({colorWrite:false}));mask.renderOrder=-10;scene.add(mask);
-const M=makeModels(scene,{tilt:false,size:.08}),P=makePins({layer,shown,current,go}),v3=new T.Vector3(),turn=new T.Matrix4().makeRotationY(-Math.PI/2),full=new T.Matrix4();
+// 구덩이가 있는 모형 자리는 뚫어 두어 땅속이 보이게 한다
+const hole={d:{value:new T.Vector3()},c:{value:2}};
+const mask=new T.Mesh(new T.SphereGeometry(.997,160,80),new T.ShaderMaterial({colorWrite:false,uniforms:hole,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 d;uniform float c;varying vec3 p;void main(){if(dot(normalize(p),d)>c)discard;gl_FragColor=vec4(0.);}'}));mask.renderOrder=-10;scene.add(mask);
+const M=makeModels(scene,{tilt:false,size:.1}),P=makePins({layer,shown,current,go}),v3=new T.Vector3(),turn=new T.Matrix4().makeRotationY(-Math.PI/2),full=new T.Matrix4();
 let gl3,shim,clock=0,last=performance.now(),modelOn=true,spin=false,place=null,nameOn=true,ready=false,globeOK=false,touched=false;map.on('movestart',e=>{if(e.originalEvent)touched=true});
 const visible=()=>modelOn&&!place&&map.getZoom()<5.6;
 const layer3={id:'models',type:'custom',renderingMode:'3d',
@@ -51,15 +53,16 @@ const layer3={id:'models',type:'custom',renderingMode:'3d',
     cam.projectionMatrix.multiplyMatrices(full,cam.matrixWorld);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     const v=visible();M.show(v);if(!v)return;
     M.step(clock);
+    const pit=M.pit();hole.c.value=pit?pit.cos:2;if(pit)hole.d.value.copy(pit.dir);
     const k=gl.canvas;if(shim.width!==k.width||shim.height!==k.height)gl3.setSize(k.width,k.height,false);
-    gl3.resetState();gl3.setViewport(0,0,k.width,k.height);gl3.render(scene,cam);gl3.resetState();
+    gl3.resetState();gl3.setViewport(0,0,k.width,k.height);gl3.clearDepth();gl3.render(scene,cam);gl3.resetState();
     if(!still)map.triggerRepaint();
   }};
 
-const view={'milky-sea':4.7,ozone:[1.9,25],saa:[2.2,25],'el-nino':[2.3,30],iod:[2.5,30],arctic:[2.6,30],sargassum:[2.6,35],'cold-blob':3.1,'yellow-dust':3.1,'heat-dome':3.3};
+const view={'milky-sea':4.7,ozone:[1.9,25],saa:[2.2,25],'el-nino':[2.3,30],iod:[2.5,30],arctic:[2.6,30],sargassum:[2.6,35],'cold-blob':3.1,'yellow-dust':3.1,'heat-dome':3.45};
 function select(d){
   touched=true;  setPlace(null);M.build(d);P.refresh();
-  let v=view[d.id]||3.75;v=Array.isArray(v)?v:[v,48];const lat=clamp(d.p[1],-78,80);
+  let v=view[d.id]||4;v=Array.isArray(v)?v:[v,44];const lat=clamp(d.p[1],-78,80);
   map.flyTo({center:[d.p[0],lat],zoom:v[0]+lift(lat)+narrow(),pitch:v[1],bearing:0,duration:2400,padding:{top:0,bottom:0}});
 }
 // 실제 장소 화면. mode: obs 그날의 관측, cmp 비교할 날, land 땅의 모습
@@ -131,8 +134,10 @@ function drawPins(){
   // 가까이 들어갔을 때는 화면 근처의 핀만 남긴다
   const z=map.getZoom(),mid=map.getCenter(),c=LIB.pos(mid.lng,mid.lat),near=z>5?Math.cos(Math.min(90,1500/2**z)*R):-1;
   placeMarks();
+  // 모형 위에 겹치는 다른 핀은 숨긴다
+  const sel=D.find(d=>d.id===current()),mn=visible()&&M.radius()?LIB.pos(...sel.p):null,mc=mn&&Math.cos(M.radius()*1.05);
   P.place((an,p,on)=>{
-    const see=!place&&(!globeOK||p.n.dot(cam.position)>1+(on?-.02:.03))&&p.n.dot(c)>=near;
+    const see=!(mn&&!on&&p.n.dot(mn)>mc)&&(!place&&(!globeOK||p.n.dot(cam.position)>1+(on?-.02:.03))&&p.n.dot(c)>=near);
     if(an){v3.copy(an).project(cam);return[(v3.x+1)*W/2,(1-v3.y)*H/2,see]}
     const q=map.project(p.d.p);return[q.x,q.y,see];
   },()=>visible()?M.anchor():null,W,H);

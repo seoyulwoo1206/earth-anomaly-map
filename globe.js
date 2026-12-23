@@ -66,7 +66,7 @@ async function drawEarth(){
   }catch(e){console.error(e);onReady(false)}
 }
 
-const M=makeModels(scene,{tilt:true,size:.135}),P=makePins({layer,shown,current,go}),v3=new T.Vector3();
+const M=makeModels(scene,{tilt:true,lift:true,size:.125}),P=makePins({layer,shown,current,go}),v3=new T.Vector3();
 /* 카메라 */
 let W=0,H=0,fly=null,side=1,sideTo=1,clock=0;
 const far=()=>1.12/Math.sin(Math.atan(Math.tan(20*R)*Math.min(1,W/H)));
