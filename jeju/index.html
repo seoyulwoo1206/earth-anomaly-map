@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제주 소용돌이 구름 판독과 분석</title>
+<meta name="description" content="최근 세 겨울의 위성사진을 직접 판독해 제주 소용돌이 구름과 풍속의 관계를 살펴보는 도구">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfaf7,#0b1519);--ink:light-dark(#16232a,#e9efef);--soft:light-dark(#56656c,#9db0b5);
+  --line:light-dark(#dcdcd5,#22343b);--tint:light-dark(#f0efe9,#15262c);--bar:light-dark(#257de0,#338ced);
+  --act:light-dark(#0b191e,#eef3f3);--on:light-dark(#fff,#0b191e);--bad:light-dark(#a8321f,#ff9d8a);--night:#081216}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Noto Serif KR","Batang",serif;line-height:1.3;margin:0}
+p,ol,ul,figure{margin:0}ol,ul{padding-left:1.3em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #e6a93a;outline-offset:2px}
+header{display:flex;align-items:center;gap:16px;min-height:60px;padding:8px 20px;background:var(--night);color:#eef3f3}
+h1{font-size:20px}
+#prog{margin-left:auto;font-size:14px;color:#9fb3b8;font-variant-numeric:tabular-nums;text-align:right}
+main{max-width:1240px;margin:auto;padding:28px 20px 60px}
+section{display:grid;gap:18px}
+.text{max-width:46em}
+h2{font-size:26px}h3{font-size:19px;margin-top:14px}
+.soft{color:var(--soft);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:none;font-weight:500;text-align:center}
+.btn:hover{background:var(--tint)}
+.btn.go{background:var(--act);color:var(--on);border-color:var(--act);font-weight:600}
+.btn.go:hover{opacity:.88}
+.btn:disabled{opacity:.4;cursor:default}
+textarea,input[type=text],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--tint)}
+.box{padding:18px 20px;border:1px solid var(--line);border-radius:10px;display:grid;gap:12px}
+#msg{position:sticky;top:0;z-index:5;padding:12px 20px;background:var(--tint);border-bottom:1px solid var(--line)}
+#msg.bad{color:var(--bad)}
+
+/* 판독 */
+.read{grid-template-columns:minmax(0,1fr) 270px;align-items:start;gap:22px}
+.photo{width:min(100%,calc((100vh - 150px)*var(--ar)));justify-self:center;display:grid;gap:8px}
+.view{position:relative;overflow:auto;aspect-ratio:var(--ar);background:#1c2a30;border-radius:6px}
+.sheet{position:relative;width:100%;height:100%;overflow:hidden}
+.view.big .sheet{width:200%;height:200%}
+.sheet img{position:absolute;max-width:none}
+.jeju{position:absolute;transform:translate(-50%,-100%);color:#fff;font-size:13px;font-weight:600;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none}
+.wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#1c2a30;color:#fff;text-align:center;padding:20px}
+.side{display:grid;gap:14px}
+.ans{display:grid;gap:8px}
+.ans .btn{justify-content:flex-start;gap:12px;min-height:50px;text-align:left}
+.ans kbd{font:600 13px/1 inherit;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:4px 7px}
+.rule{font-size:15px;border-top:1px solid var(--line);padding-top:12px}
+
+/* 분석 */
+.facts{display:flex;flex-wrap:wrap;gap:14px 40px}
+.facts b{display:block;font-size:34px;line-height:1.2;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:500;color:var(--soft)}
+.same{font-weight:700}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:34px 40px}
+.charts figure{display:grid;gap:10px;align-content:start}
+.charts svg{width:100%;height:auto;display:block}
+svg text{fill:var(--soft);font:13px "IBM Plex Sans KR","Malgun Gothic",sans-serif}
+svg text.v{fill:var(--ink);font-weight:600;font-size:15px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.map label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.map select{color:var(--ink)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--act);color:var(--on);padding:8px 12px;border-radius:6px;font-size:14px;line-height:1.5}
+@media(max-width:860px){.read{grid-template-columns:1fr}.photo{width:100%}.ans{grid-template-columns:1fr 1fr}.ans kbd{display:none}.ans .btn{justify-content:center;text-align:center}main{padding:18px 14px 50px}#prog{font-size:13px}}
+</style>
+</head>
+<body>
+<header><h1>제주 소용돌이 구름 판독</h1><p id="prog"></p></header>
+<p id="msg" role="status" hidden></p>
+<main id="app"></main>
+<div id="tip" hidden></div>
+
+<script id="calc">
+// 계산만 하는 부분. 화면과 떨어져 있어 따로 검산할 수 있다
+const Calc=(()=>{
+  const ANS={yes:'있음',no:'없음',cloud:'판독 불가',none:'사진 없음'},KEYS=Object.keys(ANS);
+  const iso=d=>d.toISOString().slice(0,10);
+  const range=(a,b)=>{const o=[];for(let t=Date.parse(a);t<=Date.parse(b);t+=864e5)o.push(iso(new Date(t)));return o};
+  const DAYS=[[2023,2024],[2024,2025],[2025,2026]].flatMap(([a,b])=>range(`${a}-12-01`,iso(new Date(Date.UTC(b,2,0)))));
+  const PRACTICE=range('2022-12-01','2023-02-28');
+  const shuffle=(l,rnd=Math.random)=>{const a=[...l];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+  function parseCSV(text){
+    text=text.replace(/^\uFEFF/,'');const line=text.split(/\r?\n/,1)[0],sep=!line.includes(',')&&line.includes('\t')?'\t':',';
+    const rows=[];let r=[],c='',q=false;
+    for(let i=0;i<text.length;i++){const h=text[i];
+      if(q){if(h==='"'){if(text[i+1]==='"'){c+='"';i++}else q=false}else c+=h}
+      else if(h==='"'&&c==='')q=true;
+      else if(h===sep){r.push(c);c=''}
+      else if(h==='\n'){r.push(c.replace(/\r$/,''));rows.push(r);r=[];c=''}
+      else c+=h}
+    if(c||r.length){r.push(c.replace(/\r$/,''));rows.push(r)}
+    return rows.map(x=>x.map(y=>y.trim())).filter(x=>x.some(y=>y));
+  }
+  const toCSV=rows=>'\uFEFF'+rows.map(r=>r.map(v=>{v=String(v??'');return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')+'\r\n';
+  // 기상청 파일과 엑셀은 한글을 EUC-KR로 저장하는 일이 많다
+  const decode=buf=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{return new TextDecoder('euc-kr').decode(buf)}};
+
+  // 여러 날짜 모양을 읽는다. h가 null이면 시각이 없는 자료
+  function when(s,utc){
+    const m=String(s).match(/^\s*(\d{4})\D{0,2}(\d{1,2})\D{0,2}(\d{1,2})(?:\D+(\d{1,2})|(\d{2}))?/);if(!m)return null;
+    const[,y,mo,d]=m.map(Number),h=m[4]??m[5];if(mo<1||mo>12||d<1||d>31)return null;
+    if(h==null)return{day:iso(new Date(Date.UTC(y,mo-1,d))),h:null};
+    const t=new Date(Date.UTC(y,mo-1,d,+h+(utc||/Z$/.test(s)?9:0)));return{day:iso(t),h:t.getUTCHours()};
+  }
+
+  /* 풍속 파일 */
+  const UNIT={ms:3.6,kt:1.852,kmh:1};
+  function guess(rows,upper){
+    const W=/풍속|wind.?speed|^speed/i,T=/일시|날짜|시각|시간|date|time/i;
+    let at=rows.slice(0,20).findIndex(r=>r.some(c=>W.test(c))&&r.some(c=>T.test(c)));const found=at>=0;if(!found)at=0;
+    const H=rows[at]||[],col=f=>H.findIndex(f),all=H.join(' ');
+    const speed=col(c=>W.test(c)&&!/최대|순간|max|gust/i.test(c)),h=speed<0?'':H[speed];
+    return{at,found,head:H,time:col(c=>T.test(c)),speed,dir:col(c=>/풍향|direction/i.test(c)&&!/최대|순간|max/i.test(c)),press:upper?col(c=>/기압|등압|pressure|hpa/i.test(c)):-1,
+      unit:/knot|kt|노트/i.test(h)?'kt':/km\/?h/i.test(h)?'kmh':/m\/s|㎧/i.test(h)?'ms':'',tz:/UTC/i.test(all)?'utc':/KST/i.test(all)?'kst':''};
+  }
+  // 오전 9시(한국 시각) 줄만 고른다. level이 있으면 그 기압의 줄만 고른다
+  function wind(files,m,{level=null,hour=9}={}){
+    const raw=new Map(),levels=new Set();let dirs=[];
+    for(const f of files)for(const r of f.rows.slice(f.at+1)){
+      const t=when(r[m.time],m.tz==='utc');if(!t||(t.h!==null&&t.h!==hour))continue;
+      if(level!==null){const p=parseFloat(r[m.press]);if(!isFinite(p))continue;levels.add(p);if(Math.abs(p-level)>.5)continue}
+      const s=r[m.speed]===''?NaN:Number(r[m.speed]),v=s*UNIT[m.unit];if(!isFinite(v)||v<0||v>500||s===999)continue;
+      const dr=m.dir>=0&&r[m.dir]!==''?Number(r[m.dir]):NaN,dir=isFinite(dr)&&dr>=0&&dr<=360?dr:null;
+      if(!raw.has(t.day)){raw.set(t.day,{v,dir});if(dir!==null)dirs.push(dir)}
+    }
+    // 36방위(0~36)로 적힌 파일은 도로 바꾼다
+    const tens=dirs.length>5&&dirs.every(d=>d<=36);if(tens)raw.forEach(o=>{if(o.dir!==null)o.dir*=10});
+    return{days:raw,levels:[...levels].sort((a,b)=>b-a),tens};
+  }
+
+  /* 통계 */
+  const BINS=[['18 미만',v=>v<18],['18~36',v=>v>=18&&v<36],['36~54',v=>v>=36&&v<=54],['54 초과',v=>v>54]];
+  const GROUPS=[['18~54 안',v=>v>=18&&v<=54],['18~54 밖',v=>v<18||v>54]];
+  // 8방위의 북서와 북
+  const north=d=>d!==null&&(d>=292.5||d<22.5);
+  function wilson(k,n,z=1.959964){if(!n)return null;const p=k/n,a=1+z*z/n,c=p+z*z/(2*n),e=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return[Math.max(0,(c-e)/a),Math.min(1,(c+e)/a)]}
+  function table(ans,days,bins,keep=()=>true){
+    return bins.map(([name,f])=>{const c={yes:0,no:0,cloud:0,none:0};
+      for(const d in ans){const w=days.get(d);if(w&&f(w.v)&&keep(w))c[ans[d]]++}
+      const n=c.yes+c.no;return{name,...c,n,p:n?c.yes/n:null,ci:wilson(c.yes,n)}});
+  }
+  function agree(pairs){
+    const n=pairs.length,m=KEYS.map(()=>KEYS.map(()=>0));pairs.forEach(([a,b])=>m[KEYS.indexOf(a)][KEYS.indexOf(b)]++);
+    const same=m.reduce((s,r,i)=>s+r[i],0),po=n?same/n:null;
+    const pe=n?m.reduce((s,r,i)=>s+r.reduce((x,y)=>x+y,0)*m.reduce((x,q)=>x+q[i],0),0)/(n*n):null;
+    return{n,same,po,pe,kappa:n&&pe<1-1e-12?(po-pe)/(1-pe):null,m};
+  }
+  return{ANS,KEYS,DAYS,PRACTICE,shuffle,parseCSV,toCSV,decode,when,guess,wind,BINS,GROUPS,north,wilson,table,agree};
+})();
+</script>
+
+<script>
+{
+const{ANS,KEYS,DAYS,PRACTICE}=Calc,$=s=>document.querySelector(s),app=$('#app'),AGAIN=30,SAVE='jeju-vortex-v1';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RULE='제주도 남쪽 바다의 구름에 서로 반대로 도는 소용돌이가 두 개 이상 번갈아 이어지면 "있음"으로 한다.';
+const blank=()=>({rule:RULE,order:[],a1:{},t1:{},memo:{},order2:[],a2:{},t2:{}});
+let S=blank(),view='home',wind={up:null,sfc:null};
+
+function load(){try{const j=JSON.parse(localStorage.getItem(SAVE));if(j&&Array.isArray(j.order))S={...blank(),...j}}catch{}}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch{say('이 브라우저에 자동 저장할 수 없습니다. 판독한 뒤 꼭 CSV로 저장하세요.',true)}}
+load();
+// 다른 탭에서 판독하면 이 탭에도 반영해 서로 덮어쓰지 않게 한다
+addEventListener('storage',e=>{if(e.key===SAVE){S=blank();load();draw()}});
+const n1=()=>Object.keys(S.a1).length,n2=()=>Object.keys(S.a2).length;
+const done1=()=>n1()===DAYS.length,done2=()=>done1()&&S.order2.length>0&&S.order2.every(d=>S.a2[d]);
+let timer;function say(t,bad){const m=$('#msg');m.textContent=t;m.className=bad?'bad':'';m.hidden=!t;clearTimeout(timer);if(t&&!bad)timer=setTimeout(()=>m.hidden=true,6000)}
+const now=()=>{const d=new Date,p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};
+function down(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+
+/* 판독 CSV */
+const HEAD=['날짜','1차 판독','1차 판독 시각','2차 판독','2차 판독 시각','메모','보여 준 순서','다시 보기 순서','판독 기준'];
+function exportCSV(){
+  const rows=DAYS.map((d,i)=>[d,ANS[S.a1[d]]||'',S.t1[d]||'',ANS[S.a2[d]]||'',S.t2[d]||'',S.memo[d]||'',S.order.indexOf(d)+1||'',S.order2.indexOf(d)+1||'',i?'':S.rule]);
+  down(`제주구름_판독_${now().slice(0,10)}.csv`,Calc.toCSV([HEAD,...rows]));
+}
+function readCSV(text){
+  const[h,...rows]=Calc.parseCSV(text),c=HEAD.map(k=>h?h.indexOf(k):-1);
+  if(c[0]<0||c[1]<0)throw Error('이 도구에서 저장한 판독 파일이 아닙니다. "날짜"와 "1차 판독" 칸이 있어야 합니다.');
+  const s=blank(),code=Object.fromEntries(KEYS.map(k=>[ANS[k],k])),o1=[],o2=[],seen=new Set;
+  rows.forEach((r,i)=>{
+    const g=k=>c[k]<0?'':r[c[k]]||'',w=Calc.when(g(0)),d=w&&w.day,at=`${i+2}번째 줄`;
+    if(!DAYS.includes(d))throw Error(`${at}: 날짜 "${g(0)}"는 이번 판독 기간이 아닙니다.`);
+    if(seen.has(d))throw Error(`${at}: ${d}이 두 번 나옵니다.`);seen.add(d);
+    for(const[k,a,t]of[[1,s.a1,s.t1],[3,s.a2,s.t2]])if(g(k)){if(!code[g(k)])throw Error(`${at}: "${g(k)}"는 쓸 수 없는 답입니다.`);a[d]=code[g(k)];t[d]=g(k+1)}
+    if(s.a2[d]&&!s.a1[d])throw Error(`${at}: 1차 판독 없이 2차 판독만 있습니다.`);
+    if(g(5))s.memo[d]=g(5);if(+g(6))o1.push([+g(6),d]);if(+g(7))o2.push([+g(7),d]);if(g(8))s.rule=g(8);
+  });
+  const sort=l=>l.sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  // 순서 칸이 빠졌으면 이미 판독한 날을 앞에 두고 나머지를 다시 섞는다
+  if(Object.keys(s.a1).length||o1.length){const a=sort(o1),rest=DAYS.filter(d=>!a.includes(d));s.order=[...a,...rest.filter(d=>s.a1[d]),...Calc.shuffle(rest.filter(d=>!s.a1[d]))]}
+  s.order2=sort(o2);Object.keys(s.a2).forEach(d=>s.order2.includes(d)||s.order2.push(d));
+  if(s.order2.length&&Object.keys(s.a1).length<DAYS.length)throw Error('1차 판독이 끝나지 않았는데 2차 판독이 들어 있습니다.');
+  if(s.order2.length&&s.order2.length<AGAIN)s.order2.push(...pick2(s).filter(d=>!s.order2.includes(d)).slice(0,AGAIN-s.order2.length));
+  return s;
+}
+async function importCSV(file){
+  try{const s=readCSV(Calc.decode(await file.arrayBuffer()));
+    if(n1()&&!confirm(`지금 이 브라우저에 있는 판독 ${n1()}일이 파일의 내용으로 바뀝니다. 계속할까요?`))return;
+    S=s;save();view='home';draw();say(`판독 ${n1()}일, 다시 보기 ${n2()}일을 불러왔습니다.`);
+  }catch(e){say('불러오지 못했습니다. '+e.message,true)}
+}
+// 사진이 없는 날은 다시 봐도 답이 같아 일치도를 부풀리므로 뺀다
+const pick2=s=>Calc.shuffle(DAYS.filter(d=>s.a1[d]!=='none')).slice(0,AGAIN);
+
+/* 위성사진: 날마다 같은 범위를 같은 크기로 보여 준다 */
+const Z=8,N=2**Z,mx=lo=>(lo+180)/360*N,my=la=>{const s=Math.sin(la*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*N};
+const X0=mx(124.2),X1=mx(130.4),Y0=my(34.4),Y1=my(29.8),W=X1-X0,H=Y1-Y0;document.documentElement.style.setProperty('--ar',(W/H).toFixed(4));
+const url=(d,x,y)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/${d}/GoogleMapsCompatible_Level9/${Z}/${y}/${x}.jpg`;
+const TILES=[];for(let y=Math.floor(Y0);y<Y1;y++)for(let x=Math.floor(X0);x<X1;x++)TILES.push([x,y]);
+let turn=0,ready=false;
+function photo(d,next){
+  const t=++turn,box=$('.sheet'),wait=$('.wait');ready=false;lock(true);
+  wait.hidden=false;wait.innerHTML='사진을 불러오는 중입니다.';
+  box.querySelectorAll('img').forEach(i=>i.remove());
+  Promise.all(TILES.map(([x,y])=>new Promise(ok=>{const i=new Image;i.alt='';i.draggable=false;
+    i.style.cssText=`left:${(x-X0)/W*100}%;top:${(y-Y0)/H*100}%;width:${100.05/W}%;height:${100.05/H}%`;
+    i.onload=()=>ok(true);i.onerror=()=>ok(false);i.src=url(d,x,y);box.prepend(i)}))).then(r=>{
+    if(t!==turn)return;
+    if(r.every(Boolean)){wait.hidden=true;ready=true;lock(false);if(next)TILES.forEach(([x,y])=>{new Image().src=url(next,x,y)})}
+    else{wait.innerHTML='<span>사진을 다 받지 못했습니다.<br>인터넷 연결을 확인하고 다시 받아 주세요.</span><button class="btn go">다시 받기</button>';wait.lastChild.onclick=()=>photo(d,next)}
+  });
+}
+const lock=v=>document.querySelectorAll('[data-a]').forEach(b=>b.disabled=v);
+
+function readView(mode){
+  // mode: 1 첫 판독, 2 다시 보기, 0 연습
+  const list=mode===1?S.order:mode===2?S.order2:S.practice,A=mode===1?S.a1:mode===2?S.a2:null;
+  const i=mode?list.findIndex(d=>!A[d]):S.pi;
+  if(mode&&i<0){view='home';draw();return}
+  const d=list[i],sub=mode===1?'첫 판독':mode===2?'다시 보기':'연습';
+  $('#prog').textContent=mode?`${sub} ${i+1} / ${list.length}`:'연습: 저장되지 않습니다';
+  if(app.dataset.view!=='read'+mode){
+    app.dataset.view='read'+mode;
+    app.innerHTML=`<section class="read"><div class="photo"><div class="view" tabindex="0" aria-label="위성사진"><div class="sheet"><span class="jeju" style="left:${(mx(126.55)-X0)/W*100}%;top:${(my(33.62)-Y0)/H*100}%">제주도</span></div><div class="wait"></div></div>
+      <div class="row"><button class="btn" id="big" aria-pressed="false">2배로 크게</button><span class="soft">위성사진: NASA GIBS, MODIS Terra</span></div></div>
+      <div class="side"><p>소용돌이 구름이 있습니까?</p><div class="ans">${KEYS.map((k,j)=>`<button class="btn" data-a="${k}"><kbd>${j+1}</kbd>${k==='cloud'?'구름 때문에 판독 불가':ANS[k]}</button>`).join('')}</div>
+      <p class="soft">"사진 없음"은 화면이 검게 나와 제주 남쪽 바다를 볼 수 없을 때 고릅니다. 비스듬한 이음매와 가는 검은 틈은 위성이 두 번에 나누어 찍은 자국이니, 나머지 부분을 보고 고르세요.</p>
+      ${mode===1?'<label class="soft">메모(쓰지 않아도 됩니다)<input type="text" id="memo" maxlength="200"></label>':''}
+      <div class="row">${mode?'<button class="btn" id="back">앞 사진 다시 고르기</button>':''}<button class="btn" id="out">${mode?'저장하고 나가기':'연습 끝내기'}</button></div>
+      <p class="rule"><b>내가 정한 기준</b><br>${esc(S.rule)}</p></div></section>`;
+    $('#big').onclick=e=>{const v=$('.view'),b=v.classList.toggle('big');e.target.setAttribute('aria-pressed',b);e.target.textContent=b?'원래 크기로':'2배로 크게';if(b){v.scrollLeft=v.clientWidth*.35;v.scrollTop=v.clientHeight*.2}};
+    $('#out').onclick=()=>{view='home';draw()};
+    if(mode)$('#back').onclick=()=>back(mode);
+  }
+  if(mode)$('#back').disabled=i===0;
+  if(mode===1)$('#memo').value=S.memo[d]||'';
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(mode,d,b.dataset.a));
+  photo(d,list[i+1]);
+}
+function answer(mode,d,k){
+  if(!ready)return;
+  if(!mode){S.pi=(S.pi+1)%S.practice.length;readView(0);return}
+  const[A,T]=mode===1?[S.a1,S.t1]:[S.a2,S.t2];A[d]=k;T[d]=now();
+  if(mode===1){const m=$('#memo').value.trim();if(m)S.memo[d]=m;else delete S.memo[d]}
+  save();readView(mode);
+}
+function back(mode){
+  const[l,A,T]=mode===1?[S.order,S.a1,S.t1]:[S.order2,S.a2,S.t2],i=l.findIndex(d=>!A[d]);
+  if(i>0){delete A[l[i-1]];delete T[l[i-1]];save();readView(mode)}
+}
+addEventListener('keydown',e=>{
+  if(!view.startsWith('read')||e.ctrlKey||e.metaKey||e.altKey||e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const k=KEYS[+e.key-1];if(k&&ready)$(`[data-a=${k}]`).click();
+});
+
+/* 첫 화면 */
+// 답이 몇 개씩 나왔는지는 판독이 끝날 때까지 보여 주지 않는다
+const SKETCH='<svg viewBox="0 0 300 120" role="img" aria-label="섬 뒤에 소용돌이가 양쪽으로 번갈아 이어지는 그림" style="max-width:380px"><path d="M8 30h26M8 60h26M8 90h26M28 25l7 5-7 5M28 55l7 5-7 5M28 85l7 5-7 5" fill="none" stroke="var(--soft)" stroke-width="1.6"/><ellipse cx="62" cy="60" rx="17" ry="11" fill="var(--soft)"/><g fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"><path d="M118 42c0-7 11-7 11 1s-16 11-20 0 8-21 23-15"/><path d="M165 78c0 7 11 7 11-1s-16-11-20 0 8 21 23 15"/><path d="M212 42c0-7 11-7 11 1s-16 11-20 0 8-21 23-15"/><path d="M259 78c0 7 11 7 11-1s-16-11-20 0 8 21 23 15"/></g><text x="42" y="92">섬</text><text x="4" y="14">바람</text></svg>';
+function home(){
+  app.dataset.view='home';const started=S.order.length>0,a=n1(),b=n2();
+  $('#prog').textContent=started?`첫 판독 ${a} / ${DAYS.length}, 다시 보기 ${b} / ${S.order2.length||AGAIN}`:'';
+  const go=done2()?['analysis','분석 보기']:done1()?['read2',b?'다시 보기 이어서 하기':'다시 보기 시작']:['read1',started?'이어서 판독하기':'판독 시작'];
+  app.innerHTML=`<section class="text"><h2>시속 18~54 km에서 잘 생긴다는 말, 최근 겨울에도 맞을까?</h2>
+  <p>세 겨울(2023년 12월~2026년 2월의 12, 1, 2월) ${DAYS.length}일의 위성사진을 하루씩 직접 보고 소용돌이 구름이 있는지 고릅니다. 이 도구는 답을 추천하거나 대신 고르지 않습니다.</p>
+  <div class="box"><h3 style="margin:0">판독 기준</h3>${SKETCH}
+  ${started?`<p>${esc(S.rule)}</p><p class="soft">판독을 시작한 뒤에는 기준을 바꿀 수 없습니다.</p>`:`<label for="rule">읽어 보고 내 기준으로 고쳐 쓰세요. 시작하면 바꿀 수 없습니다.</label><textarea id="rule" rows="3">${esc(S.rule)}</textarea>`}</div>
+  ${done1()&&!done2()&&!b?`<p><b>첫 판독을 모두 마쳤습니다.</b> 이제 ${AGAIN}일을 무작위로 뽑아 순서를 섞어 다시 봅니다. 처음에 고른 답은 보이지 않습니다. 하루 이상 지난 뒤에 하면 기억의 영향이 줄어듭니다.</p>`:''}
+  <div class="row"><button class="btn go" id="go">${go[1]}</button>${done1()?'':'<button class="btn" id="try">연습하기</button>'}</div>
+  <ul class="soft"><li>날짜와 풍속은 판독을 마칠 때까지 보이지 않습니다. 날짜 순서도 섞여 있습니다.</li><li>연습 사진은 분석하지 않는 2022~2023년 겨울 사진이고, 고른 답은 저장되지 않습니다.</li><li>첫 판독 ${DAYS.length}일과 다시 보기 ${AGAIN}일을 모두 마치면 분석이 열립니다. 풍속 자료는 그때 내려받으세요.</li></ul>
+  <h3>판독 저장</h3><p>고를 때마다 이 브라우저에 자동으로 저장됩니다. 브라우저 기록을 지우면 사라지므로 하루 판독이 끝나면 CSV로도 저장하세요. CSV에는 날짜가 적혀 있으니 판독 중에는 열어 보지 않는 것이 좋습니다.</p>
+  <div class="row"><button class="btn" id="exp" ${a?'':'disabled'}>CSV로 저장</button><button class="btn" id="impb">CSV 불러오기</button><input type="file" id="imp" accept=".csv,text/csv" hidden>${started?'<button class="btn" id="reset">처음부터 다시 하기</button>':''}</div></section>`;
+  $('#go').onclick=()=>{
+    if(!started){const r=$('#rule').value.trim();if(!r){say('판독 기준을 먼저 적어 주세요.',true);$('#rule').focus();return}S.rule=r;S.order=Calc.shuffle(DAYS)}
+    if(go[0]==='read2'&&!S.order2.length)S.order2=pick2(S);
+    save();say('');view=go[0];draw();
+  };
+  if($('#rule'))$('#rule').oninput=e=>{S.rule=e.target.value};
+  if($('#try'))$('#try').onclick=()=>{S.practice=Calc.shuffle(PRACTICE);S.pi=0;view='read0';draw()};
+  $('#exp').onclick=exportCSV;$('#impb').onclick=()=>$('#imp').click();$('#imp').onchange=e=>e.target.files[0]&&importCSV(e.target.files[0]);
+  if($('#reset'))$('#reset').onclick=()=>{if(confirm(`판독한 ${a}일을 모두 지우고 처음부터 다시 합니다. 되돌릴 수 없습니다. 계속할까요?`)){S=blank();wind={up:null,sfc:null};save();draw()}};
+}
+
+/* 분석 */
+const pct=(p,d=0)=>p===null?'-':(p*100).toFixed(d)+'%';
+const SRC={up:{t:'925 hPa 바람(약 800 m 높이)',d:'흑산도 고층 관측(레윈존데) CSV. 겨울마다 받은 파일을 한꺼번에 골라도 됩니다.',o:{level:925}},sfc:{t:'지상 바람(고산)',d:'고산(185) 지상 관측(ASOS) 시간 자료 CSV. 높이에 따라 결과가 달라지는지 비교하는 데 씁니다. 없어도 분석할 수 있습니다.',o:{}}};
+const LIMITS=['풍속만 봅니다. 위쪽이 더 따뜻한 공기층(역전층)의 높이와 세기, 낮은 구름이 있었는지도 중요합니다.','구름이 없거나 너무 많으면 소용돌이가 있어도 보이지 않습니다. 판독 불가인 날이 특정 풍속에 몰리면 비율이 치우칩니다.','하루 한 장이라 다른 시각에 생긴 소용돌이는 놓칩니다. 위성이 약 1시간 40분 사이에 두 번 나누어 찍은 날은 사진의 왼쪽과 오른쪽 시각이 다릅니다.','흑산도의 바람과 제주에 닿는 바람은 장소와 시각이 조금 다릅니다.','위성이 지나가는 시각이 세 겨울 사이에 약 1시간 빨라졌습니다. 겨울끼리 비교할 때 영향을 줄 수 있습니다.','한 사람이 판독했고, 표본이 적은 구간의 비율은 크게 흔들립니다.','이어지는 날은 날씨가 비슷해 하루하루가 완전히 따로인 표본은 아닙니다. 실제 오차는 그래프의 범위보다 클 수 있습니다.'];
+function analysis(){
+  app.dataset.view='analysis';$('#prog').textContent='판독 완료';
+  const g=Calc.agree(S.order2.map(d=>[S.a1[d],S.a2[d]])),used=KEYS.filter((k,i)=>g.m[i].some(Boolean)||g.m.some(r=>r[i]));
+  const tally=KEYS.map(k=>[ANS[k],DAYS.filter(d=>S.a1[d]===k).length]);
+  app.innerHTML=`<section><h2>분석</h2>
+  <div class="row"><button class="btn" id="exp">판독 CSV 저장</button><button class="btn" id="expw" ${wind.up||wind.sfc?'':'disabled'}>풍속을 합친 CSV 저장</button><button class="btn" id="homeb">첫 화면으로</button></div>
+  <h3>첫 판독 결과</h3><div class="facts">${tally.map(([t,n])=>`<p>${t}<b>${n}일</b></p>`).join('')}</div>
+  <h3>두 판독은 얼마나 일치했나</h3>
+  <div class="facts"><p>일치율<b>${pct(g.po)}</b><span class="soft">${g.n}일 가운데 ${g.same}일</span></p><p>카파 값<b>${g.kappa===null?'계산 불가':g.kappa.toFixed(2)}</b><span class="soft">${g.kappa===null?'두 번 모두 한 가지 답만 골랐습니다':'우연히 맞을 몫을 뺀 일치 정도. 1은 완전 일치, 0은 우연 수준'}</span></p></div>
+  <div class="scroll"><table><thead><tr><th>첫 판독 \\ 다시 보기</th>${used.map(k=>`<th>${ANS[k]}</th>`).join('')}</tr></thead><tbody>${used.map(k=>`<tr><th>${ANS[k]}</th>${used.map(q=>`<td class="${k===q?'same':''}">${g.m[KEYS.indexOf(k)][KEYS.indexOf(q)]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="soft text">굵은 숫자가 두 번 모두 같은 답을 고른 날입니다. ${AGAIN}일로 계산한 값이라 오차가 큽니다. "사진 없음"을 고른 날은 다시 볼 날을 뽑을 때 뺐습니다.</p>
+  <h3>풍속 자료 넣기</h3><p class="text">한국 시각 오전 9시의 값을 씁니다. 파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다.</p>
+  ${['up','sfc'].map(k=>`<div class="box" id="w-${k}"></div>`).join('')}
+  <div id="res"></div>
+  <h3>이 분석의 한계</h3><ul class="text">${LIMITS.map(t=>`<li>${t}</li>`).join('')}</ul></section>`;
+  $('#exp').onclick=exportCSV;$('#expw').onclick=exportWind;$('#homeb').onclick=()=>{view='home';draw()};
+  ['up','sfc'].forEach(windBox);result();
+}
+function windBox(k){
+  const b=$('#w-'+k),w=wind[k],s=SRC[k];
+  let html=`<h3 style="margin:0">${s.t}</h3><p class="soft">${s.d}</p><div class="row"><button class="btn" data-f>CSV 고르기</button><input type="file" accept=".csv,text/csv" multiple hidden></div>`;
+  if(w){
+    const m=w.map,opt=(v,none)=>(none?`<option value="-1">${none}</option>`:'')+w.head.map((h,i)=>`<option value="${i}" ${i===v?'selected':''}>${esc(h||(i+1)+'번째 칸')}</option>`).join('');
+    const sel=(key,t,o)=>`<label>${t}<select data-m="${key}">${o}</select></label>`,ch=(v,l)=>l.map(([a,t])=>`<option value="${a}" ${a===v?'selected':''}>${t}</option>`).join('');
+    html+=`<p>${esc(w.names.join(', '))}</p><div class="map">${sel('time','날짜와 시각',opt(m.time,'고르세요'))}${k==='up'?sel('press','기압',opt(m.press,'고르세요')):''}${sel('speed','풍속',opt(m.speed,'고르세요'))}${sel('unit','풍속 단위',ch(m.unit,[['','고르세요'],['ms','m/s'],['kt','노트(knot)'],['kmh','km/h']]))}${sel('dir','풍향',opt(m.dir,'없음'))}${sel('tz','시각 기준',ch(m.tz,[['','고르세요'],['kst','한국 시각'],['utc','세계시(UTC)']]))}</div><p data-o></p>`;
+  }
+  b.innerHTML=html;const f=b.querySelector('input');b.querySelector('[data-f]').onclick=()=>f.click();
+  f.onchange=async()=>{
+    try{const files=[];for(const x of f.files){const rows=Calc.parseCSV(Calc.decode(await x.arrayBuffer())),g=Calc.guess(rows,k==='up');if(rows.length<2)throw Error(`${x.name}: 읽을 줄이 없습니다.`);files.push({name:x.name,rows,at:g.at,g})}
+      if(!files.length)return;const g=files[0].g,key=JSON.stringify(g.head),odd=files.find(x=>JSON.stringify(x.g.head)!==key);if(odd)throw Error(`${odd.name}의 칸 구성이 ${files[0].name}과 다릅니다. 같은 모양으로 받은 파일을 골라 주세요.`);
+      wind[k]={files,names:files.map(x=>x.name),head:g.head,map:{time:g.time,press:g.press,speed:g.speed,dir:g.dir,unit:g.unit,tz:g.tz}};say('');windBox(k);result();
+    }catch(e){say('풍속 파일을 읽지 못했습니다. '+e.message,true)}
+  };
+  b.querySelectorAll('[data-m]').forEach(s=>s.onchange=()=>{const key=s.dataset.m;wind[k].map[key]=/unit|tz/.test(key)?s.value:+s.value;calc(k);result()});
+  if(w)calc(k);
+}
+function calc(k){
+  const w=wind[k],m=w.map,o=$(`#w-${k} [data-o]`),need=[[m.time<0,'날짜와 시각'],[k==='up'&&m.press<0,'기압'],[m.speed<0,'풍속'],[!m.unit,'풍속 단위'],[!m.tz,'시각 기준']].filter(x=>x[0]).map(x=>x[1]);
+  w.days=null;
+  if(need.length){o.textContent=`골라야 할 칸: ${need.join(', ')}. 파일이나 받은 곳의 설명을 보고 고르세요.`;return}
+  const r=Calc.wind(w.files,m,SRC[k].o),v=DAYS.filter(d=>r.days.has(d)).map(d=>r.days.get(d).v).sort((a,b)=>a-b);
+  if(!v.length){o.textContent=k==='up'&&r.levels.length&&!r.levels.includes(925)?`오전 9시 자료에 925 hPa 줄이 없습니다. 이 파일에 있는 층: ${r.levels.slice(0,12).join(', ')} hPa`:'판독한 기간의 오전 9시 풍속을 찾지 못했습니다. 고른 칸과 시각 기준을 확인하세요.';return}
+  w.days=r.days;o.innerHTML=`${DAYS.length}일 가운데 <b>${v.length}일</b>의 풍속을 찾았습니다. 가장 약한 값 ${v[0].toFixed(0)}, 가운데 값 ${v[v.length>>1].toFixed(0)}, 가장 센 값 ${v[v.length-1].toFixed(0)} km/h입니다. 값이 이상하면 단위를 확인하세요.${r.tens?' 풍향은 36방위로 보고 10을 곱했습니다.':''}`;
+}
+function chart(title,rows){
+  const W=440,H=250,L=44,B=52,T=26,h=H-B-T,bw=(W-L)/4,y=p=>T+h*(1-p);
+  const bars=rows.map((r,i)=>{const x=L+bw*(i+.5),lab=`<text x="${x}" y="${H-30}" text-anchor="middle">${r.name}</text><text x="${x}" y="${H-10}" text-anchor="middle">${r.n}일</text>`;
+    if(!r.n)return lab+`<text x="${x}" y="${y(0)-8}" text-anchor="middle">표본 없음</text>`;
+    const t=y(r.p),z=y(0),k=Math.min(4,z-t);
+    return`<g tabindex="0" data-tip="${esc(`시속 ${r.name} km\n있음 ${r.yes}일, 없음 ${r.no}일\n비율 ${pct(r.p,1)} (95% 범위 ${pct(r.ci[0])}~${pct(r.ci[1])})`)}"><rect x="${x-bw/2}" y="${T}" width="${bw}" height="${h}" fill="transparent"/>
+    <path d="M${x-12} ${z}V${t+k}q0 ${-k} ${k} ${-k}h${24-2*k}q${k} 0 ${k} ${k}V${z}z" fill="var(--bar)"/>
+    <path d="M${x} ${y(r.ci[1])}V${y(r.ci[0])}M${x-6} ${y(r.ci[1])}h12M${x-6} ${y(r.ci[0])}h12" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+    <text class="v" x="${x}" y="${y(r.ci[1])-8}" text-anchor="middle">${pct(r.p)}</text></g>${lab}`}).join('');
+  const total=rows.reduce((s,r)=>s+r.n,0);
+  return`<figure><figcaption><b>${title}</b><br><span class="soft">비율을 계산한 날 ${total}일</span></figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}, 풍속 구간별 발생 비율. 값은 아래 표에 있습니다">${[0,.25,.5,.75,1].map(p=>`<path d="M${L} ${y(p)}H${W}" stroke="var(--line)"/><text x="${L-8}" y="${y(p)+4}" text-anchor="end">${p*100}%</text>`).join('')}${bars}</svg></figure>`;
+}
+const rowsHTML=l=>l.map(r=>`<tr><td>${r.name}</td><td>${r.yes}</td><td>${r.no}</td><td>${pct(r.p,1)}</td><td>${r.ci?pct(r.ci[0])+'~'+pct(r.ci[1]):'-'}</td><td>${r.cloud}</td><td>${r.none}</td></tr>`).join('');
+function result(){
+  const el=$('#res'),ks=['up','sfc'].filter(k=>wind[k]&&wind[k].days);$('#expw').disabled=!ks.length;
+  if(!ks.length){el.innerHTML='';return}
+  const sets=ks.flatMap(k=>{const d=wind[k].days,dir=[...d.values()].some(w=>w.dir!==null);
+    return[{k,t:SRC[k].t+': 모든 날',f:()=>true},...(dir?[{k,t:SRC[k].t+': 북서~북풍인 날만',f:w=>Calc.north(w.dir)}]:[])]});
+  el.innerHTML=`<h3>풍속 구간별 발생 비율</h3><p class="text">막대는 소용돌이가 있었던 날의 비율(있음 ÷ (있음 + 없음))이고, 가는 선은 95% 신뢰구간입니다. 아래 숫자는 풍속 구간(시속 km)과 그 구간의 표본 수입니다. 첫 판독의 답을 썼습니다.</p>
+  <div class="charts" style="margin:18px 0 26px">${sets.map(s=>chart(s.t,Calc.table(S.a1,wind[s.k].days,Calc.BINS,s.f))).join('')}</div>
+  ${sets.map(s=>`<h3>${s.t}</h3><div class="scroll"><table><thead><tr><th>풍속(km/h)</th><th>있음</th><th>없음</th><th>발생 비율</th><th>95% 범위</th><th>판독 불가</th><th>사진 없음</th></tr></thead><tbody>${rowsHTML(Calc.table(S.a1,wind[s.k].days,Calc.BINS,s.f))}${rowsHTML(Calc.table(S.a1,wind[s.k].days,Calc.GROUPS,s.f))}</tbody></table></div>`).join('')}
+  <p class="soft text" style="margin-top:14px">판독 불가와 사진 없음은 비율에서 뺐습니다. ${ks.map(k=>`${SRC[k].t} 자료가 없어 빠진 날은 ${DAYS.filter(d=>!wind[k].days.has(d)).length}일입니다.`).join(' ')} 북서~북풍은 풍향 292.5°에서 22.5°까지입니다.</p>`;
+}
+function exportWind(){
+  const g=(k,d)=>{const w=wind[k]&&wind[k].days&&wind[k].days.get(d);return w?[w.v.toFixed(1),w.dir??'']:['','']};
+  down(`제주구름_분석자료_${now().slice(0,10)}.csv`,Calc.toCSV([['날짜','1차 판독','2차 판독','925 hPa 풍속(km/h)','925 hPa 풍향(도)','지상 풍속(km/h)','지상 풍향(도)'],...DAYS.map(d=>[d,ANS[S.a1[d]],ANS[S.a2[d]]||'',...g('up',d),...g('sfc',d)])]));
+}
+const tip=$('#tip'),showTip=(g,x,y)=>{tip.innerText=g.dataset.tip;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(innerWidth-r.width-6,x+14))+'px';tip.style.top=Math.max(6,y-r.height-12)+'px'};
+addEventListener('pointermove',e=>{const g=e.target.closest&&e.target.closest('[data-tip]');if(g)showTip(g,e.clientX,e.clientY);else tip.hidden=true});
+addEventListener('focusin',e=>{const g=e.target.closest('[data-tip]');if(g){const r=g.getBoundingClientRect();showTip(g,r.left+r.width/2,r.top+30)}else tip.hidden=true});
+
+function draw(){
+  turn++;ready=false;
+  if(view==='analysis'&&done2())analysis();
+  else if(view==='read1'&&S.order.length&&!done1())readView(1);
+  else if(view==='read2'&&done1()&&S.order2.length&&!done2())readView(2);
+  else if(view==='read0')readView(0);
+  else{view='home';home()}
+  scrollTo(0,0);
+}
+draw();
+}
+</script>
+</body>
+</html>
