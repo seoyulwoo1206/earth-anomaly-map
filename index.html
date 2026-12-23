@@ -82,8 +82,20 @@ h1{font-size:clamp(32px,4.2vw,50px)}
 .zoom #zr,.zoom .t{font-size:14px;font-weight:700}
 .zoom button[aria-pressed=false]{background:#1b4552;color:#d5e8ea}
 #cap{position:absolute;left:16px;right:16px;bottom:14px;margin:auto;width:fit-content;max-width:min(620px,calc(100% - 32px));background:#04151be0;color:#fff;border-radius:6px;padding:9px 16px;font-size:15px;line-height:1.5;text-align:center;pointer-events:none}
-#real{pointer-events:auto;margin-top:8px;min-height:44px;border:0;border-radius:6px;background:#fff;color:var(--dark);font-weight:700;padding:0 18px}
+#real{pointer-events:auto;min-height:44px;border:0;border-radius:6px;background:#fff;color:var(--dark);font-weight:700;padding:0 18px}
 #real[hidden]{display:none}
+#modes{display:contents}
+.act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.act:not(:has(button:not([hidden]))){display:none}
+#modes button{pointer-events:auto;min-height:44px;border:2px solid #5c94a0;border-radius:6px;background:none;color:#fff;padding:0 12px;font-size:14px}
+#modes button[aria-pressed=true]{background:#ffd23f;border-color:#ffd23f;color:var(--dark);font-weight:700}
+.mark{position:absolute;left:0;top:0;width:0;height:0;z-index:3}
+.mark[hidden]{display:none}
+.mark i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:3px solid #ffd23f;box-shadow:0 0 0 2px #04151b,inset 0 0 0 2px #04151b}
+.mark span{position:absolute;left:19px;top:-15px;white-space:nowrap;background:#ffd23f;color:#04151b;font-size:15px;font-weight:700;line-height:30px;padding:0 9px;border-radius:5px;box-shadow:0 1px 5px #0009}
+.mark.left span{left:auto;right:19px}
+.mark.up span{left:0;top:-50px;transform:translateX(-50%)}
+.mark.down span{left:0;top:19px;transform:translateX(-50%)}
 #cap small{color:#a9c3c6;font-size:13px;display:block}
 #nomap{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:#fff;pointer-events:none}
 
@@ -111,7 +123,6 @@ dd{margin:0;font-weight:500}
 .time dd{font-weight:400}
 .myth .no{color:var(--soft);text-decoration:line-through;text-decoration-color:#ff7a59;text-decoration-thickness:2px;margin-bottom:4px}
 .ask{background:var(--c);color:var(--dark);border-radius:6px;padding:14px 16px 16px}
-.gm{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none}
 .rel{display:grid;gap:8px}
 .rel button{display:block;text-align:start;border:1px solid var(--line);background:none;border-radius:6px;padding:9px 12px;min-height:44px}
 .rel button:hover{border-color:currentColor}
@@ -191,7 +202,7 @@ footer p+p{margin-top:8px}
     <div id="globe" role="group" aria-label="돌려 볼 수 있는 3D 지구본"><div id="pins"></div></div>
     <div id="nomap">지구본을 불러오는 중입니다.</div>
     <div class="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button><button id="zr">전체</button></div>
-    <div id="cap"><p id="capt"></p><button id="real" hidden>실제 장소로 들어가기</button></div>
+    <div id="cap"><p id="capt"></p><div class="act"><div id="modes"></div><button id="real" hidden>실제 장소로 들어가기</button></div></div>
   </div>
   <article class="panel" id="panel" aria-live="polite"></article>
 </div>
@@ -232,6 +243,7 @@ footer p+p{margin-top:8px}
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script src="models.js"></script>
 <script src="globe.js"></script>
+<script src="places.js"></script>
 <script src="realmap.js"></script>
 <script src="app.js"></script>
 <script>startMap()</script>

@@ -1,6 +1,6 @@
 # 지구 이상현상 지도
 
-지구과학 이상현상과 특이 현상 48가지를 3D 지구본에서 눌러 보며 배우는 사이트입니다. 핀을 누르면 원리를 보여 주는 입체 모형과 자세한 설명이 나오고, 42곳은 실제 위성사진 속 장소까지 들어가 볼 수 있습니다.
+지구과학 이상현상과 특이 현상 48가지를 3D 지구본에서 눌러 보며 배우는 사이트입니다. 핀을 누르면 원리를 보여 주는 입체 모형과 자세한 설명이 나오고, 42곳은 실제 위성사진 속 장소까지 들어가 볼 수 있습니다. 엘니뇨, 열돔, 제주 소용돌이 구름 등 9가지는 그 일이 일어난 날의 NASA 관측 자료를 볼 수 있습니다.
 
 ## 파일
 
@@ -10,7 +10,8 @@
 | `data.js` | 현상 26가지의 기본 설명과 출처 |
 | `detail.js` | 추가 현상 22가지와, 48가지 전체의 수치·기록·오해·탐구 질문 |
 | `app.js` | 검색, 분류, 설명 패널, 엘니뇨 모형 |
-| `realmap.js` | 실제 위성지도 지구본과 실제 장소 좌표 |
+| `realmap.js` | 실제 위성지도 지구본 |
+| `places.js` | 실제 장소, 사진 위에 짚어 줄 곳, 그날의 NASA 관측 자료 |
 | `models.js` | 현상별 입체 모형과 핀 |
 | `globe.js` | 지도 서버를 쓸 수 없을 때 나오는 예비용 지구본 |
 
@@ -19,7 +20,7 @@
 ## 지도 자료와 라이브러리
 
 - [Sentinel-2 cloudless](https://cloudless.eox.at) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020), CC BY-NC-SA 4.0. **비상업적 용도로만 쓸 수 있습니다.**
-- NASA GIBS Blue Marble
+- NASA GIBS: Blue Marble, MODIS(위성사진, 땅 표면 온도), GHRSST(바다 수온 편차), OMI(오존)
 - Mapzen Terrain Tiles (AWS Open Data)
 - 지명: [OpenFreeMap](https://openfreemap.org) © OpenMapTiles, © OpenStreetMap 기여자
 - MapLibre GL JS, three.js, three-globe(예비용 지구 그림), D3, TopoJSON, Datamaps

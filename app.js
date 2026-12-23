@@ -38,7 +38,7 @@ function panel(){
   <div><h3>우리 생활과 이어 보기</h3><p>${x.l}</p></div>
   <div class="ask"><h3>탐구해 볼 질문</h3><p>${x.q}</p></div>
   ${d.r.length?`<div><h3>함께 볼 현상</h3><div class="rel">${d.r.map(([k,t])=>`<button data-go="${k}">${by[k].n}<small>${t}</small></button>`).join('')}</div></div>`:''}
-  <p><a class="gm" href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite&${gm(d)}" target="_blank" rel="noopener">구글 위성지도에서 이곳 보기</a></p>
+  ${REAL[d.id]?`<p class="src"><a href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite&${gm(d)}" target="_blank" rel="noopener">구글 지도에서 같은 곳 더 크게 보기</a></p>`:''}
   <p class="src">출처<br>${d.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' ')}</p></div>
   <div class="nav"><button data-go="${a.id}">← ${a.n}</button><button data-go="${b.id}">${b.n} →</button></div>`;
   el.scrollTop=0;
@@ -111,11 +111,13 @@ filters();list();panel();
 // 한 곳이라도 응답하면 실제 지도를 쓴다. 느린 것과 막힌 것을 구별하려고 넉넉히 기다린다
 const reach=(...urls)=>new Promise(ok=>{let left=urls.length;setTimeout(()=>ok(false),20000);urls.forEach(u=>{const i=new Image;i.onload=()=>ok(true);i.onerror=()=>--left||ok(false);i.src=u})});
 function bar(){
-  const has=globe&&globe.hasPlace&&globe.hasPlace(cur);
-  $('#real').hidden=!has;$('#real').textContent=inPlace?'지구본으로 돌아가기':'실제 장소로 들어가기';
-  if(inPlace)$('#capt').innerHTML=globe.hint(inPlace)+' <small>실제 위성사진(2020년)과 실제 지형입니다. 높이는 1.35배로 강조했습니다.</small>';
+  const has=globe&&globe.hasPlace&&globe.hasPlace(cur),i=inPlace&&globe.info();
+  $('#real').hidden=!has;$('#real').textContent=inPlace?'지구본으로 돌아가기':has&&globe.hasObs(cur)?'그날의 관측 사진 보기':'실제 장소로 들어가기';
+  $('#modes').innerHTML=i?i.modes.map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===i.mode}">${t}</button>`).join(''):'';
+  if(i)$('#capt').innerHTML=`${i.text} <small>${i.note}</small>`;
 }
 $('#real').onclick=()=>globe.goPlace(cur);
+$('#modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){globe.setMode(b.dataset.mode);const n=$(`[data-mode="${b.dataset.mode}"]`);if(n)n.focus()}};
 window.startMap=async()=>{
   const n=$('#nomap'), done=ok=>{if(ok)n.remove();else n.textContent='지구본을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요. 설명과 목록은 그대로 볼 수 있습니다.'};
   const o={box:$('#globe'),layer:$('#pins'),shown,current:()=>cur,go,onReady:done,onPlace:id=>{inPlace=id;if(!id)caption();bar()}};

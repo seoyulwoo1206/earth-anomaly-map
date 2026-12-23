@@ -1,49 +1,4 @@
 // 실제 위성사진과 실제 지형으로 된 지구본(MapLibre). 확대하면 진짜 장소까지 들어간다.
-// REAL: [경도, 위도, 확대 단계, 기울기, 사진에서 볼 것]
-const REAL={
- 'el-nino':[-157.4,1.87,9.6,35,'뜨거워지는 바다 한가운데 있는 키리바시의 크리스마스섬입니다. 엘니뇨 때는 이곳에 비가 크게 늘어납니다.'],
- iod:[45.204,4.738,12.8,35,'2019년에 강이 넘쳐 큰 홍수를 겪은 소말리아 벨레드웨이네입니다. 강이 도시를 휘감고 흐릅니다.'],
- 'cold-blob':[-44.2,60.1,8.2,50,'그린란드 남쪽 끝입니다. 이 앞바다가 유독 차가워진 곳입니다.'],
- 'milky-sea':[107.2,-7.7,8.2,35,'인도네시아 자바섬의 남쪽 해안입니다. 이 바깥 바다가 하얗게 빛났습니다.'],
- arctic:[16.5,78.4,7,50,'바렌츠해 옆 스발바르 제도입니다. 북극에서도 특히 빨리 더워지는 곳입니다.'],
- aurora:[78.96,32.78,10.4,40,'인도 북부 한레입니다. 높고 건조해 천문대가 있으며, 2024년 5월 이곳 하늘이 붉게 물들었습니다.'],
- catarina:[-49.6,-29.1,9.6,40,'2004년 폭풍이 상륙한 브라질 남부 해안입니다.'],
- sargassum:[-86.87,20.85,10.4,35,'모자반이 자주 밀려와 쌓이는 멕시코 카리브해 해안입니다.'],
- coral:[145.98,-16.62,9.8,30,'바다 위 옥색 무늬 하나하나가 산호초입니다.'],
- 'tidal-bore':[121.0,30.4,8.3,20,'오른쪽 바다에서 왼쪽 강으로 갈수록 깔때기처럼 좁아집니다.'],
- 'heat-dome':[-121.58,50.233,11.4,65,'리턴은 두 강이 만나는 깊은 골짜기에 있어 열이 모이기 쉽습니다.'],
- 'sahara-snow':[-0.59,32.74,10.6,60,'산과 붉은 모래 언덕이 맞닿은 곳입니다.'],
- catatumbo:[-71.6,9.6,7.4,50,'넓은 호수를 산맥이 세 방향에서 둘러싸고 있습니다.'],
- 'morning-glory':[139.55,-17.6,8.4,30,'구름은 위쪽 바다에서 버크타운 쪽으로 밀려옵니다.'],
- nyos:[10.297,6.438,13.2,55,'가운데 호수가 니오스호입니다. 가스는 골짜기를 따라 흘러내렸습니다.'],
- yamal:[68.371,69.971,11,30,'작은 호수가 흩어진 영구동토입니다. 첫 구덩이는 나중에 물이 차서 호수처럼 변했습니다.'],
- tonga:[-175.39,-20.545,12.4,30,'2020년에 찍은 사진이라 2022년 폭발로 대부분 사라지기 전의 섬이 보입니다.'],
- afar:[40.5,12.6,10,60,'검은 용암이 덮은 땅에 갈라진 금이 길게 나 있습니다.'],
- 'dead-sea':[35.45,31.35,9.6,45,'아래쪽의 네모난 구역은 소금과 광물을 얻는 증발 연못입니다.'],
- pohang:[129.366,36.109,11.8,50,'지진이 일어난 흥해읍 일대입니다.'],
- darvaza:[58.4394,40.2526,14,30,'사막 가운데의 작고 어두운 점이 불타는 구덩이입니다.'],
- atacama:[-71.1,-28.1,9.2,50,'평소에는 이렇게 메마른 땅입니다. 꽃은 비가 온 해에만 핍니다.'],
- 'sailing-stones':[-117.562,36.681,12.8,60,'산 사이의 납작하고 밝은 땅이 돌이 움직이는 마른 호수입니다.'],
- 'fairy-circles':[15.95,-24.95,13.2,40,'원 하나가 몇 m뿐이라 이 사진에서는 잘 보이지 않습니다. 아래 구글 지도에서 확대해 보세요.'],
- 'ice-valley':[128.985,35.57,12.8,65,'천황산 북쪽의 가파르고 그늘진 골짜기입니다.'],
- 'jeju-vortex':[126.53,33.37,9.7,60,'가운데 솟은 한라산이 바람을 양쪽으로 가릅니다.'],
- yanggan:[128.45,38.12,9.8,65,'서풍이 이 산맥을 넘어 오른쪽 동해안으로 쏟아집니다.'],
- 'jindo-sea':[126.349,34.408,12.8,35,'진도와 작은 섬 모도 사이에 바닷길이 드러납니다.'],
- meteotsunami:[126.5,36.3,10.4,35,'얕고 넓은 서해와 맞닿은 보령 해안입니다.'],
- 'red-tide':[128.45,34.78,10,35,'섬이 많고 물이 잔잔한 양식장 바다입니다.'],
- 'yellow-dust':[102.3,43.77,9.6,55,'고비사막의 산과 모래 언덕입니다. 흙을 붙잡아 줄 풀이 거의 없습니다.'],
- haboob:[32.52,15.61,10,35,'사막 속 두 갈래 나일강이 만나는 곳에 하르툼이 있습니다.'],
- lenticular:[-121.76,46.852,10.9,68,'홀로 높이 솟은 레이니어산입니다. 하얀 부분은 빙하입니다.'],
- 'volcanic-lightning':[130.657,31.585,11.3,60,'바다 한가운데 솟은 사쿠라지마 화산입니다.'],
- 'blue-fire':[114.242,-8.058,13.2,60,'분화구 안 옥색 물이 강한 산성 호수입니다.'],
- dickson:[-26.9,72.83,8.6,60,'가파른 벽 사이의 좁고 긴 피오르입니다. 물이 갇혀 출렁이기 쉽습니다.'],
- 'slow-slip':[-123.8,48.6,7.4,50,'이 섬 아래로 바다 판이 파고들고 있습니다.'],
- 'old-faithful':[-110.83,44.462,13.6,45,'희게 보이는 곳은 온천물이 남긴 광물이 덮인 땅입니다.'],
- penitentes:[-69.8,-30.2,9.8,55,'해발 4,000 m가 넘는 메마른 고산지대입니다.'],
- uyuni:[-67.5,-20.2,8.2,40,'하얗게 보이는 넓은 땅이 모두 소금입니다.'],
- hillier:[123.2028,-34.095,13.8,30,'짙푸른 바다 바로 옆에 분홍빛 호수가 붙어 있습니다. 이 사진에서는 주황색에 가깝게 찍혔습니다.'],
- 'singing-sand':[94.67,40.08,12,60,'초록빛 둔황 오아시스 바로 아래에 모래 산이 솟아 있습니다.']
-};
 function startMapGlobe({box,layer,shown,current,go,onReady,onPlace}){
 const{T,R,still,rnd,clamp,smooth,makeModels,makePins}=LIB;
 const el=document.createElement('div');el.className='real';box.prepend(el);
@@ -82,7 +37,7 @@ const sun=new T.DirectionalLight(0xfff4e0,.95);sun.position.set(-1.6,1.5,1.2);ca
 // 지구 뒤쪽의 모형이 비치지 않게 막는 투명한 공
 const mask=new T.Mesh(new T.SphereGeometry(.997,128,64),new T.MeshBasicMaterial({colorWrite:false}));mask.renderOrder=-10;scene.add(mask);
 const M=makeModels(scene,{tilt:false,size:.08}),P=makePins({layer,shown,current,go}),v3=new T.Vector3(),turn=new T.Matrix4().makeRotationY(-Math.PI/2),full=new T.Matrix4();
-let gl3,shim,clock=0,last=performance.now(),modelOn=true,spin=false,place=null,globeOK=false,touched=false;map.on('movestart',e=>{if(e.originalEvent)touched=true});
+let gl3,shim,clock=0,last=performance.now(),modelOn=true,spin=false,place=null,nameOn=true,ready=false,globeOK=false,touched=false;map.on('movestart',e=>{if(e.originalEvent)touched=true});
 const visible=()=>modelOn&&!place&&map.getZoom()<5.6;
 const layer3={id:'models',type:'custom',renderingMode:'3d',
   onAdd(m,gl){const c=gl.canvas;shim={width:c.width,height:c.height,style:{},addEventListener(){},removeEventListener(){}};gl3=new T.WebGLRenderer({canvas:shim,context:gl,antialias:true});gl3.autoClear=false;gl3.outputEncoding=T.sRGBEncoding},
@@ -107,13 +62,68 @@ function select(d){
   let v=view[d.id]||3.75;v=Array.isArray(v)?v:[v,48];const lat=clamp(d.p[1],-78,80);
   map.flyTo({center:[d.p[0],lat],zoom:v[0]+lift(lat)+narrow(),pitch:v[1],bearing:0,duration:2400,padding:{top:0,bottom:0}});
 }
-function setPlace(id){if(place===id)return;place=id;onPlace(id);map.triggerRepaint()}
+// 실제 장소 화면. mode: obs 그날의 관측, cmp 비교할 날, land 땅의 모습
+let mode='land';
+function setPlace(id,m){
+  place=id;mode=m||'land';
+  ['n-town','n-peak'].forEach(l=>ready&&map.setLayoutProperty(l,'visibility',nameOn&&!id?'visible':'none'));
+  drawObs();drawMarks();onPlace(id);map.triggerRepaint();
+}
+let obsId=null;
+function drawObs(){
+  if(!ready)return;
+  const o=place&&mode!=='land'&&OBS[place],d=o&&(mode==='cmp'?o.c:o.d),id=o?'obs-'+o.l+d:null;
+  if(id===obsId)return;
+  if(obsId){map.removeLayer(obsId);map.removeSource(obsId)}
+  obsId=id;if(!o)return;
+  const png=o.l!==COLOR;
+  map.addSource(id,{type:'raster',tiles:[`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${o.l}/default/${d}/GoogleMapsCompatible_Level${o.z}/{z}/{y}/{x}.${png?'png':'jpg'}`],tileSize:256,maxzoom:o.z,attribution:'NASA GIBS'});
+  map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':png?.92:1,'raster-fade-duration':200}},'n-sea');
+}
+let marks=[];
+function drawMarks(){
+  marks.forEach(m=>m.b.remove());
+  const l=!place?[]:mode==='land'?MARK[place]||[]:mode==='cmp'?OBS[place].cm:OBS[place].m;
+  marks=l.map(([x,y,t])=>{const b=document.createElement('div');b.className='mark';b.innerHTML=`<i></i><span>${t}</span>`;layer.append(b);return{b,p:[x,y],w:b.lastChild.offsetWidth||t.length*14}});
+}
+function placeMarks(){
+  const used=[],hit=b=>used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]);
+  marks.forEach(m=>{
+    const q=map.project(m.p),r=[q.x+18,q.y-15,q.x+22+m.w,q.y+15],l=[q.x-22-m.w,q.y-15,q.x-18,q.y+15],u=[q.x-m.w/2,q.y-50,q.x+m.w/2,q.y-18],d=[q.x-m.w/2,q.y+18,q.x+m.w/2,q.y+50];
+    const ok=b=>!hit(b)&&b[0]>4&&b[2]<W-4&&b[1]>4,c=ok(r)?['',r]:ok(l)?['left',l]:ok(u)?['up',u]:ok(d)?['down',d]:q.x>W/2?['left',l]:['',r];
+    used.push(c[1],[q.x-14,q.y-14,q.x+14,q.y+14]);
+    m.b.className='mark '+c[0];m.b.style.transform=`translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`;m.b.hidden=q.x<-20||q.x>W+20||q.y<-20||q.y>H+20;
+  });
+}
+// 지도 엔진이 앞 장소의 해발 높이를 그대로 쓰는 일이 있어, 도착하면 그곳의 높이로 바로잡는다
+let settle=0;
+function fixView(to){
+  const n=++settle,fix=()=>{
+    if(n!==settle||!place||mode!=='land')return;
+    const g=map.queryTerrainElevation(to.center);
+    if(g!=null&&Math.abs(map.getCenterElevation()-g)>30)map.jumpTo({...to,elevation:g});
+  };
+  map.once('moveend',()=>{fix();map.once('idle',fix)});
+}
+function flyMode(ms){
+  const o=OBS[place],p=mode==='land'?REAL[place]:o.v,g=mode==='land';
+  const to={center:[p[0],p[1]],zoom:p[2]+(g?Math.min(0,narrow()*.6):lift(p[1])+narrow()),pitch:g?p[3]:0,bearing:0,padding:{top:0,bottom:Math.min(H*.36,document.querySelector('#cap').offsetHeight+10)}};
+  map.flyTo({...to,duration:ms,curve:1.5});if(g)fixView(to);
+}
 function goPlace(id){
   if(place){select(D.find(d=>d.id===id));return}
-  const p=REAL[id];setPlace(id);map.flyTo({center:[p[0],p[1]],zoom:p[2]+Math.min(0,narrow()*.6),pitch:p[3],bearing:0,duration:4200,curve:1.5});
+  touched=true;setPlace(id,OBS[id]?'obs':'land');flyMode(3800);
+}
+function setMode(m){const jump=(m==='land')!==(mode==='land');setPlace(place,m);if(jump)flyMode(2600)}
+const day=d=>{const[y,m,x]=d.split('-');return`${y}년 ${+m}월 ${+x}일`};
+function info(){
+  const o=OBS[place];
+  return{text:mode==='land'?REAL[place][4]:mode==='cmp'?o.ct:o.t,
+    note:mode==='land'?'2020년에 찍은 위성사진과 실제 지형입니다. 산의 높이는 1.35배로 강조했습니다.':`${day(mode==='cmp'?o.c:o.d)} NASA 위성 관측 자료`,
+    modes:!o?[]:[['obs',day(o.d)],...(o.c?[['cmp','비교: '+day(o.c)]]:[]),...(REAL[place]?[['land','땅의 모습']]:[])],mode};
 }
 // 솟은 지형은 가까이 갔을 때만 켠다
-let ter=false,ready=false;
+let ter=false;
 const terrain=()=>{const on=map.getZoom()>7;if(!ready||on===ter)return;ter=on;map.setTerrain(on?{source:'dem',exaggeration:1.35}:null)};
 map.on('zoom',terrain);map.on('moveend',terrain);
 
@@ -121,10 +131,11 @@ function drawPins(){
   if(!W)return;
   // 가까이 들어갔을 때는 화면 근처의 핀만 남긴다
   const z=map.getZoom(),mid=map.getCenter(),c=LIB.pos(mid.lng,mid.lat),near=z>5?Math.cos(Math.min(90,1500/2**z)*R):-1;
+  placeMarks();
   P.place((an,p,on)=>{
-    const see=on&&place||(!globeOK||p.n.dot(cam.position)>1+(on?-.02:.03))&&p.n.dot(c)>=near;
+    const see=!place&&(!globeOK||p.n.dot(cam.position)>1+(on?-.02:.03))&&p.n.dot(c)>=near;
     if(an){v3.copy(an).project(cam);return[(v3.x+1)*W/2,(1-v3.y)*H/2,see]}
-    const q=map.project(on&&place?[REAL[place][0],REAL[place][1]]:p.d.p);return[q.x,q.y,see];
+    const q=map.project(p.d.p);return[q.x,q.y,see];
   },()=>visible()?M.anchor():null,W,H);
 }
 map.on('render',drawPins);
@@ -133,10 +144,10 @@ let t0=0;(function turnLoop(t){requestAnimationFrame(turnLoop);const dt=Math.min
 const ro=new ResizeObserver(()=>{W=box.clientWidth;H=box.clientHeight;map.resize();if(!touched)map.jumpTo({zoom:fit()+lift(map.getCenter().lat)})});ro.observe(box);
 const fold=()=>el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
 map.once('load',()=>{layer.style.visibility='';onReady(true);fold();map.once('idle',fold)});layer.style.visibility='hidden';
-map.once('style.load',()=>{ready=true;map.addLayer(layer3);M.build(first);P.refresh();if(!place&&current()!=='el-nino')select(D.find(d=>d.id===current()))});
-const names=v=>['n-sea','n-country','n-city','n-town','n-peak'].forEach(l=>map.setLayoutProperty(l,'visibility',v?'visible':'none'));let nameOn=true;
-return{refresh:()=>{P.refresh();map.triggerRepaint()},select,goPlace,hasPlace:id=>!!REAL[id],hint:id=>REAL[id][4],
+map.once('style.load',()=>{ready=true;map.addLayer(layer3);if(place)setPlace(place,mode);M.build(first);P.refresh();if(!place&&current()!=='el-nino')select(D.find(d=>d.id===current()))});
+const names=v=>['n-sea','n-country','n-city','n-town','n-peak'].forEach(l=>map.setLayoutProperty(l,'visibility',v&&!(place&&/town|peak/.test(l))?'visible':'none'));
+return{refresh:()=>{P.refresh();map.triggerRepaint()},select,goPlace,hasPlace:id=>!!(REAL[id]||OBS[id]),hasObs:id=>!!OBS[id],setMode,info,
   zoomIn:()=>{touched=true;map.zoomIn()},zoomOut:()=>{touched=true;map.zoomOut()},
-  reset(){setPlace(null);const c=map.getCenter();map.flyTo({center:c,zoom:fit()+lift(c.lat),pitch:0,bearing:0,duration:1800})},
+  reset(){setPlace(null);const c=map.getCenter();map.flyTo({center:c,zoom:fit()+lift(c.lat),pitch:0,bearing:0,duration:1800,padding:{top:0,bottom:0}})},
   tools:[['지명',true,()=>{names(nameOn=!nameOn);return nameOn}],['모형',true,()=>{modelOn=!modelOn;map.triggerRepaint();return modelOn}],['회전',false,()=>spin=!spin]]};
 }
