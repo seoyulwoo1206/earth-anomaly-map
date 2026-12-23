@@ -122,3 +122,15 @@ const OBS={
   ct:'구멍이 없는 3월입니다. 남극 위까지 색이 고릅니다.',cm:[[0,-70,'구멍이 없는 남극 하늘']]}
 };
 const dayText=d=>{const[y,m,x]=d.split('-');return`${y}년 ${+m}월 ${+x}일`};
+
+// 지역별로 묶어 보기
+const REGIONS={
+ kr:['우리나라',['pohang','ice-valley','jeju-vortex','yanggan','jindo-sea','meteotsunami','red-tide']],
+ asia:['아시아',['tidal-bore','yellow-dust','singing-sand','volcanic-lightning','milky-sea','blue-fire','aurora','darvaza']],
+ north:['북극과 유럽',['arctic','yamal','dickson','cold-blob','noctilucent']],
+ africa:['아프리카와 중동',['sahara-snow','haboob','afar','nyos','fairy-circles','dead-sea']],
+ na:['북아메리카',['heat-dome','lenticular','slow-slip','old-faithful','sailing-stones','sprites']],
+ sa:['남아메리카와 대서양',['catatumbo','atacama','uyuni','penitentes','saa','catarina','sargassum']],
+ oc:['오세아니아, 태평양, 인도양',['el-nino','iod','coral','morning-glory','hillier','tonga']],
+ south:['남극',['ozone','blood-falls','brinicle']]
+};

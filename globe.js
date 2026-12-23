@@ -82,6 +82,7 @@ function select(d,first){
   if(first){cam.position.copy(pos(clamp(d.p[0],-180,180)+(d.id==='el-nino'?-32:0),d.id==='el-nino'?12:clamp(la,-60,60),far()))}
   else flyTo(dir,Math.min((view[d.id]||1.88)*(W<H*.95?1.1:1),far()));
 }
+let padL=0,padX=0;
 function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;gl.setSize(W,H,false);cam.aspect=W/H;ctl.maxDistance=far()*1.02;cam.updateProjectionMatrix()}
 const zoomBy=k=>flyTo(cam.position.clone().normalize(),clamp(cam.position.length()*k,ctl.minDistance,ctl.maxDistance));
 // 다 축소한 상태에서 휠을 더 내리면 지구본 대신 페이지가 내려간다
@@ -97,7 +98,7 @@ function frame(ms){
   else ctl.update();
   side=still?sideTo:mix(side,sideTo,1-Math.exp(-dt*3));
   const dist=cam.position.length(),sh=clamp((3-dist)/1.1,0,1)*1.32*side;
-  cam.setViewOffset(W,H,0,-sh*H/2,W,H);
+  padX+=(padL-padX)*.15;cam.setViewOffset(W,H,-padX/2,-sh*H/2,W,H);
   ctl.rotateSpeed=clamp((dist-1)*.42,.12,.8);
   clouds.rotation.y=clock*.006;cloudMat.opacity=cloudOn?.85*smooth(1.45,2.5,dist):0;clouds.visible=cloudMat.opacity>.01;
   M.step(clock);
@@ -105,6 +106,6 @@ function frame(ms){
 }
 const ro=new ResizeObserver(size);ro.observe(box);size();
 select(D.find(d=>d.id===current()),true);P.refresh();requestAnimationFrame(frame);
-return{refresh:P.refresh,select:d=>{select(d);P.refresh()},zoomIn:()=>zoomBy(.75),zoomOut:()=>zoomBy(1.33),reset:()=>flyTo(cam.position.clone().normalize(),far()),
+return{pad:px=>{padL=px},refresh:P.refresh,select:d=>{select(d);P.refresh()},zoomIn:()=>zoomBy(.75),zoomOut:()=>zoomBy(1.33),reset:()=>flyTo(cam.position.clone().normalize(),far()),
   tools:[['구름',true,()=>cloudOn=!cloudOn],['회전',false,()=>ctl.autoRotate=!ctl.autoRotate]]};
 }

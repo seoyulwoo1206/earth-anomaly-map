@@ -1,31 +1,65 @@
 // 필터, 목록, 설명 패널, 엘니뇨 모형
 {
 const $=s=>document.querySelector(s), by=Object.fromEntries(D.map(d=>[d.id,d]));
-const on={cat:new Set(Object.keys(CATS)),kind:new Set(['a','s'])};
+// by 묶는 방법(cat 분류, reg 지역), pick 고른 묶음, kind 성격
+const st={by:'cat',pick:null,kind:'all'};
 let cur='el-nino', q='', globe=null, inPlace=null;
 const redraw=()=>globe&&globe.refresh(), focusPin=d=>globe&&globe.select(d);
-const icon=c=>`<svg viewBox="-5 -5 26 26" aria-hidden="true"><path d="${CATS[c].g}" fill="none" stroke="#0c262d" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const shown=()=>D.filter(d=>on.cat.has(d.c)&&on.kind.has(d.k)&&(!q||(d.n+d.place+d.w+X[d.id].l+CATS[d.c].n).replace(/\s/g,'').toLowerCase().includes(q)));
+const I=(p,c='')=>`<svg class="i ${c}" viewBox="0 0 20 20" aria-hidden="true"><path d="${p}"/></svg>`, ARROW='M4 10h12M11 5l5 5-5 5', DOWN='M5 8l5 5 5-5';
+const catIcon=c=>`<svg class="i" viewBox="-1 -1 18 18" aria-hidden="true"><path d="${CATS[c].g}"/></svg>`;
+const regOf={};Object.entries(REGIONS).forEach(([k,[,l]])=>l.forEach(i=>regOf[i]=k));
+const text=d=>(d.n+d.place+d.w+X[d.id].l+CATS[d.c].n+REGIONS[regOf[d.id]][0]).replace(/\s/g,'').toLowerCase();
+const inKind=d=>st.kind==='all'||d.k===st.kind;
+const shown=()=>D.filter(d=>inKind(d)&&(q?text(d).includes(q):!st.pick||(st.by==='cat'?d.c:regOf[d.id])===st.pick));
+const KT={all:'모든 현상을 함께 봅니다.',a:'오랜 평균에서 벗어난 일입니다. 얼마나 벗어났는지가 핵심입니다.',s:'그 지역의 조건에서는 자연스럽게 되풀이되는 일입니다. 왜 하필 그곳인지가 핵심입니다.'};
 
-function filters(){
-  $('#filters').innerHTML=Object.entries(CATS).map(([k,c])=>`<button data-cat="${k}" aria-pressed="${on.cat.has(k)}" style="--c:var(--${k})">${icon(k)}${c.n}</button>`).join('')
-   +'<i></i>'+Object.entries(KIND).map(([k,n])=>`<button class="kind" style="--c:#fff" data-kind="${k}" aria-pressed="${on.kind.has(k)}">${n}</button>`).join('');
-}
+const item=d=>`<button data-go="${d.id}" style="--c:var(--${d.c})" aria-current="${d.id===cur}">${d.n}<small>${d.place}</small></button>`;
 function list(){
-  const s=shown();
-  $('#count').textContent=s.length;
-  $('#list').innerHTML=Object.entries(CATS).map(([k,c])=>{
-    const r=s.filter(d=>d.c===k);
-    return r.length?`<div class="grp" style="--c:var(--${k})"><h3>${c.n}</h3>${r.map(d=>`<button data-go="${d.id}"><b>${d.n}</b><span>${d.place}</span></button>`).join('')}</div>`:'';
-  }).join('');
-  $('#none').hidden=s.length>0;
+  const s=shown(),pool=D.filter(inKind);
+  let html='';
+  if(q)html=`<div class="items flat">${s.map(item).join('')}</div>`;
+  else{
+    const G=st.by==='cat'?Object.entries(CATS).map(([k,c])=>[k,c.n,pool.filter(d=>d.c===k)]):Object.entries(REGIONS).map(([k,[n,l]])=>[k,n,l.map(i=>by[i]).filter(inKind)]);
+    const max=Math.max(...G.map(g=>g[2].length));
+    html=G.filter(g=>g[2].length).map(([k,n,l])=>{
+      const open=st.pick===k,part=st.by==='cat'?[[k,l.length]]:Object.keys(CATS).map(c=>[c,l.filter(d=>d.c===c).length]).filter(p=>p[1]);
+      return`<div class="g" style="${st.by==='cat'?`--c:var(--${k})`:''}"><button data-pick="${k}" aria-expanded="${open}">${st.by==='cat'?catIcon(k):I('M10 17.500s5.500-5 5.500-9a5.500 5.500 0 0 0-11 0c0 4 5.500 9 5.500 9zM10 6.700a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800z'.replace(/(\.\d)00/g,'$1'))}<span>${n}</span><em>${l.length}</em>${I(DOWN,'v')}<span class="bar">${part.map(([c,m])=>`<i style="--c:var(--${c});width:${(m/max*100).toFixed(1)}%"></i>`).join('')}</span></button>${open?`<div class="items">${l.map(item).join('')}</div>`:''}</div>`}).join('');
+  }
+  $('#list').innerHTML=html;$('#none').hidden=s.length>0;$('#by').hidden=!!q;
+  $('#by').style.display=q?'none':'';
+  const on=st.pick||st.kind!=='all'||q;
+  $('#sum').innerHTML=on?`<b>${s.length}곳</b>만 표시하고 있습니다`:`모두 <b>${D.length}곳</b>을 표시하고 있습니다`;
+  $('#all').hidden=!on;
+  document.querySelectorAll('[data-by]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.by===st.by));
+  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind));
+  $('#kindt').textContent=KT[st.kind];
+  const name=q?`‘${$('#q').value.trim()}’`:[st.pick&&(st.by==='cat'?CATS[st.pick].n:REGIONS[st.pick][0]),st.kind!=='all'&&KIND[st.kind]].filter(Boolean).join(', ');
+  $('#chip').hidden=!on;$('#chip span').textContent=`${name} ${s.length}곳`;
+  dots(s);
 }
+/* 분포도: 태평양을 가운데 둔 작은 세계지도에 점으로 나타낸다 */
+function drawDist(){
+  const w=352,h=196,z=Math.log2(w/256),c=[(150+180)/360,.445];
+  $('#dist').innerHTML=tiles(c,z,w,h,(z,x,y)=>`${GIBS}BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/${z}/${y}/${x}.jpeg`,8,2)
+   +D.map(d=>{const m=merc(d.p[0],Math.max(-78,Math.min(82,d.p[1])));let x=(m[0]-c[0]);x-=Math.round(x);const y=Math.max(8,Math.min(h-9,h/2+(m[1]-c[1])*w));return`<button data-go="${d.id}" title="${d.n}" aria-label="${d.n}, ${d.place}" style="--c:var(--${d.c});left:calc(50% + ${(x*w).toFixed(1)}px);top:${y.toFixed(1)}px"></button>`}).join('');
+  $('#dist').querySelectorAll('img').forEach(i=>i.onerror=()=>i.remove());
+}
+function dots(s){document.querySelectorAll('#dist button').forEach(b=>{b.classList.toggle('off',!s.some(d=>d.id===b.dataset.go));b.classList.toggle('now',b.dataset.go===cur)})}
+/* 메뉴 열고 닫기 */
+const narrow=()=>innerWidth<=940;
+function menu(open){
+  const d=$('#drawer');d.classList.toggle('open',open);d.inert=!open;$('#menu').setAttribute('aria-expanded',open);
+  if(globe&&globe.pad)globe.pad(open&&!narrow()?380:0);
+  if(open&&!narrow())$('#q').focus({preventScroll:true});
+}
+function clearAll(){st.pick=null;st.kind='all';q='';$('#q').value='';list();panel();redraw()}
+
 const gm=d=>{const r=REAL[d.id];return r?`center=${r[1]},${r[0]}&zoom=${Math.min(18,Math.round(r[2])+3)}`:`center=${d.p[1]},${d.p[0]}&zoom=5`};
 /* 설명 칸 속 작은 위성지도: 지도 타일 그림을 이어 붙인다 */
 const GIBS='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/';
 const merc=(lo,la)=>{const s=Math.sin(la*Math.PI/180);return[(lo+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
-function tiles([cx,cy],z,w,h,src,max){
-  const Z=Math.max(0,Math.min(max,Math.round(z))),n=2**Z,S=256*2**(z-Z),x=cx*n,y=cy*n;let out='';
+function tiles([cx,cy],z,w,h,src,max,sharp=0){
+  const Z=Math.max(0,Math.min(max,Math.round(z)+sharp)),n=2**Z,S=256*2**(z-Z),x=cx*n,y=cy*n;let out='';
   for(let i=Math.floor(x-w/2/S);i<=Math.floor(x+w/2/S);i++)for(let j=Math.floor(y-h/2/S);j<=Math.floor(y+h/2/S);j++)
     if(j>=0&&j<n)out+=`<img alt="" src="${src(Z,((i%n)+n)%n,j)}" style="left:calc(50% + ${((i-x)*S).toFixed(1)}px);top:calc(50% + ${((j-y)*S).toFixed(1)}px);width:${(S+.6).toFixed(1)}px;height:${(S+.6).toFixed(1)}px">`;
   return out;
@@ -60,8 +94,9 @@ function panel(){
   const d=by[cur], s=shown().includes(d)?shown():D, i=s.indexOf(d), a=s[(i-1+s.length)%s.length], b=s[(i+1)%s.length];
   const el=$('#panel'); el.style.setProperty('--c',`var(--${d.c})`);
   const x=X[d.id], row=([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
-  caption();
-  el.innerHTML=`<div class="head"><p class="place">${d.place}</p><h2>${d.n}</h2><div class="tags"><span>${KIND[d.k]}</span><span>${SURE[d.s]}</span></div></div>
+  if(inPlace)bar();else caption();
+  const keep=el.dataset.id===d.id?el.scrollTop:0;el.dataset.id=d.id;
+  el.innerHTML=`<div class="head"><p class="cat">${catIcon(d.c)}${CATS[d.c].n}</p><h2>${d.n}</h2><p class="place">${d.place}</p><div class="tags"><span>${KIND[d.k]}</span><span>${SURE[d.s]}</span></div></div>
   <div class="body"><p class="big">${d.w}</p>
   <p class="fig"><b>${d.f[0]}</b><span>${d.f[1]}</span></p>
   ${mini(d)}
@@ -75,8 +110,8 @@ function panel(){
   ${d.r.length?`<div><h3>함께 볼 현상</h3><div class="rel">${d.r.map(([k,t])=>`<button data-go="${k}">${by[k].n}<small>${t}</small></button>`).join('')}</div></div>`:''}
   ${REAL[d.id]?`<p class="src"><a href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite&${gm(d)}" target="_blank" rel="noopener">구글 지도에서 같은 곳 더 크게 보기</a></p>`:''}
   <p class="src">출처<br>${d.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' ')}</p></div>
-  <div class="nav"><button data-go="${a.id}">← ${a.n}</button><button data-go="${b.id}">${b.n} →</button></div>`;
-  el.scrollTop=0;
+  <div class="nav"><button data-go="${a.id}" aria-label="이전 현상: ${a.n}">${I(ARROW)}${a.n}</button><button data-go="${b.id}" aria-label="다음 현상: ${b.n}">${b.n}${I(ARROW)}</button></div>`;
+  el.scrollTop=keep;
   // 위성사진을 받을 수 없는 곳(claude.ai 링크 등)에서는 빈 상자를 남기지 않는다
   const f=el.querySelector('.sat');
   if(f){let ok=0,left=f.querySelectorAll('img').length;const end=()=>{if(!--left&&!ok)f.remove()};f.querySelectorAll('img').forEach(i=>{i.onload=()=>{ok++;end()};i.onerror=()=>{i.remove();end()}})}
@@ -84,25 +119,28 @@ function panel(){
 function go(id,fromList){
   if(!by[id])return;
   const d=by[id]; cur=id;
-  if(!shown().includes(d)){on.cat.add(d.c);on.kind.add(d.k);q='';$('#q').value='';filters();list();}
+  if(!shown().includes(d)){st.pick=null;st.kind='all';q='';$('#q').value=''}
+  list();
   panel(); redraw(); focusPin(d); bar();
   try{history.replaceState(null,'','#'+id)}catch{}
-  if(fromList)$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  if(fromList){if(narrow())menu(false);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-sat]')&&globe&&globe.goPlace){if(!inPlace)globe.goPlace(cur);$('#stage').scrollIntoView({behavior:'smooth'})}
-  const g=e.target.closest('[data-go]'), f=e.target.closest('#filters button');
-  if(g)go(g.dataset.go,!!g.closest('#list'));
-  if(f){
-    const [set,k,all]=f.dataset.cat?[on.cat,f.dataset.cat,Object.keys(CATS)]:[on.kind,f.dataset.kind,['a','s']];
-    // 모두 켜진 상태에서 누르면 그것만 보기, 마지막 하나를 끄면 다시 전체
-    if(set.size===all.length){set.clear();set.add(k)}
-    else if(set.has(k)){set.delete(k);if(!set.size)all.forEach(x=>set.add(x))}
-    else set.add(k);
-    filters();list();panel();redraw();
-    const again=document.querySelector(f.dataset.cat?`[data-cat="${k}"]`:`[data-kind="${k}"]`);if(again)again.focus();
-  }
+  const at=k=>e.target.closest(`[data-${k}]`), g=at('go'), p=at('pick'), b=at('by'), k=at('kind'), j=at('jump');
+  if(g)go(g.dataset.go,!!g.closest('#drawer'));
+  if(p){st.pick=st.pick===p.dataset.pick?null:p.dataset.pick;list();panel();redraw();const n=$(`[data-pick="${p.dataset.pick}"]`);if(n)n.focus({preventScroll:true})}
+  if(b){st.by=b.dataset.by;st.pick=null;list();panel();redraw()}
+  if(k){st.kind=k.dataset.kind;list();panel();redraw()}
+  if(j){e.preventDefault();menu(false);$(j.dataset.jump).scrollIntoView({behavior:'smooth'})}
+  if(!e.target.closest('.tools')){$('#opts').hidden=true;$('#lay').setAttribute('aria-expanded',false)}
 });
+$('#menu').onclick=()=>menu(!$('#drawer').classList.contains('open'));
+$('#shut').onclick=()=>{menu(false);$('#menu').focus()};
+$('#scrim').onclick=()=>menu(false);
+$('#all').onclick=$('#chip').onclick=clearAll;
+$('#lay').onclick=()=>{const o=$('#opts');o.hidden=!o.hidden;$('#lay').setAttribute('aria-expanded',!o.hidden)};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#opts').hidden)$('#lay').click();else if($('#drawer').classList.contains('open'))$('#shut').click()}});
 $('#q').addEventListener('input',e=>{q=e.target.value.replace(/\s/g,'').toLowerCase();list();redraw()});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const s=shown();if(s.length)go(s[0].id)}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(by[h]&&h!==cur)go(h)});
@@ -144,14 +182,14 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
 const labRO=new ResizeObserver(drawLab);labRO.observe(lab);
 
 const h0=location.hash.slice(1);if(by[h0])cur=h0;
-filters();list();panel();
+drawDist();list();panel();
 
 /* 지구본: 실제 지도 서버에 닿으면 실제 지도로, 아니면 예비용 지구본으로 시작 */
 // 한 곳이라도 응답하면 실제 지도를 쓴다. 느린 것과 막힌 것을 구별하려고 넉넉히 기다린다
 const reach=(...urls)=>new Promise(ok=>{let left=urls.length;setTimeout(()=>ok(false),20000);urls.forEach(u=>{const i=new Image;i.onload=()=>ok(true);i.onerror=()=>--left||ok(false);i.src=u})});
 function bar(){
   const has=globe&&globe.hasPlace&&globe.hasPlace(cur),i=inPlace&&globe.info();
-  $('#real').hidden=!has;$('#real').textContent=inPlace?'지구본으로 돌아가기':has&&globe.hasObs(cur)?'그날의 관측 사진 보기':'실제 장소로 들어가기';
+  $('#real').hidden=!has;$('#real').classList.toggle('back',!!inPlace);$('#real span').textContent=inPlace?'지구본으로 돌아가기':has&&globe.hasObs(cur)?'그날의 관측 사진 보기':'실제 장소로 들어가기';
   $('#modes').innerHTML=i?i.modes.map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===i.mode}">${t}</button>`).join(''):'';
   if(i)$('#capt').innerHTML=`${i.text} <small>${i.note}</small>`;
 }
@@ -162,10 +200,10 @@ window.startMap=async()=>{
   const o={box:$('#globe'),layer:$('#pins'),shown,current:()=>cur,go,onReady:done,onPlace:id=>{inPlace=id;if(!id)caption();bar()}};
   try{
     const real=window.maplibregl&&await reach('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/0/0/0.jpg','https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/0/0/0.jpeg');
-    if(!real)$('#intro').textContent='지구본을 끌어 돌리고 핀을 눌러 보세요. 그곳에서 일어나는 일이 입체 모형으로 나타납니다.';
     globe=(real?startMapGlobe:startGlobe)(o);
     $('#zi').onclick=globe.zoomIn;$('#zo').onclick=globe.zoomOut;$('#zr').onclick=globe.reset;
-    globe.tools.forEach(([t,on,f])=>{const b=document.createElement('button');b.textContent=t;b.className='t';b.setAttribute('aria-pressed',on);b.onclick=()=>b.setAttribute('aria-pressed',f());$('.zoom').append(b)});
+    const NAMES={지명:'나라와 바다 이름',모형:'입체 모형',회전:'저절로 돌기',구름:'구름'};
+    globe.tools.forEach(([t,on,f])=>{const b=document.createElement('button');b.textContent=NAMES[t]||t;b.setAttribute('aria-pressed',on);b.onclick=()=>b.setAttribute('aria-pressed',f());$('#opts').append(b)});
     bar();
   }catch(e){console.error(e);done(false)}
 };

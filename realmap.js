@@ -63,7 +63,7 @@ const view={'milky-sea':4.7,ozone:[1.9,25],saa:[2.2,25],'el-nino':[2.3,30],iod:[
 function select(d){
   touched=true;  setPlace(null);M.build(d);P.refresh();
   let v=view[d.id]||4;v=Array.isArray(v)?v:[v,44];const lat=clamp(d.p[1],-78,80);
-  map.flyTo({center:[d.p[0],lat],zoom:v[0]+lift(lat)+narrow(),pitch:v[1],bearing:0,duration:2400,padding:{top:0,bottom:0}});
+  map.flyTo({center:[d.p[0],lat],zoom:v[0]+lift(lat)+narrow(),pitch:v[1],bearing:0,duration:2400,padding:{top:0,bottom:0,left:padL}});
 }
 // 실제 장소 화면. mode: obs 그날의 관측, cmp 비교할 날, land 땅의 모습
 let mode='land';
@@ -110,7 +110,7 @@ function fixView(to){
 }
 function flyMode(ms){
   const o=OBS[place],p=mode==='land'?REAL[place]:o.v,g=mode==='land';
-  const to={center:[p[0],p[1]],zoom:p[2]+(g?Math.min(0,narrow()*.6):lift(p[1])+narrow()),pitch:g?p[3]:0,bearing:0,padding:{top:0,bottom:Math.min(H*.36,document.querySelector('#cap').offsetHeight+10)}};
+  const to={center:[p[0],p[1]],zoom:p[2]+(g?Math.min(0,narrow()*.6):lift(p[1])+narrow()),pitch:g?p[3]:0,bearing:0,padding:{top:0,left:padL,bottom:Math.min(H*.36,document.querySelector('#cap').offsetHeight+10)}};
   map.flyTo({...to,duration:ms,curve:1.5});if(g)fixView(to);
 }
 function goPlace(id){
@@ -125,7 +125,7 @@ function info(){
     modes:!o?[]:[['obs',dayText(o.d)],...(o.c?[['cmp','비교: '+dayText(o.c)]]:[]),...(REAL[place]?[['land','땅의 모습']]:[])],mode};
 }
 // 솟은 지형은 가까이 갔을 때만 켠다
-let ter=false;
+let ter=false,padL=0;
 const terrain=()=>{const on=map.getZoom()>7;if(!ready||on===ter)return;ter=on;map.setTerrain(on?{source:'dem',exaggeration:1.35}:null)};
 map.on('zoom',terrain);map.on('moveend',terrain);
 
@@ -152,6 +152,7 @@ map.once('style.load',()=>{ready=true;map.addLayer(layer3);if(place)setPlace(pla
 const names=v=>['n-sea','n-country','n-city','n-town','n-peak'].forEach(l=>map.setLayoutProperty(l,'visibility',v&&!(place&&/town|peak/.test(l))?'visible':'none'));
 return{refresh:()=>{P.refresh();map.triggerRepaint()},select,goPlace,hasPlace:id=>!!(REAL[id]||OBS[id]),hasObs:id=>!!OBS[id],setMode,info,
   zoomIn:()=>{touched=true;map.zoomIn()},zoomOut:()=>{touched=true;map.zoomOut()},
-  reset(){setPlace(null);const c=map.getCenter();map.flyTo({center:c,zoom:fit()+lift(c.lat),pitch:0,bearing:0,duration:1800,padding:{top:0,bottom:0}})},
+  reset(){setPlace(null);const c=map.getCenter();map.flyTo({center:c,zoom:fit()+lift(c.lat),pitch:0,bearing:0,duration:1800,padding:{top:0,bottom:0,left:padL}})},
+  pad(px){padL=px;map.easeTo({padding:{...map.getPadding(),left:px},duration:350})},
   tools:[['지명',true,()=>{names(nameOn=!nameOn);return nameOn}],['모형',true,()=>{modelOn=!modelOn;map.triggerRepaint();return modelOn}],['회전',false,()=>spin=!spin]]};
 }
