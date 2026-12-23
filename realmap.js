@@ -150,8 +150,8 @@ let t0=0;(function turnLoop(t){requestAnimationFrame(turnLoop);const dt=Math.min
 const ro=new ResizeObserver(()=>{W=box.clientWidth;H=box.clientHeight;map.resize();if(!touched)map.jumpTo({zoom:fit()+lift(map.getCenter().lat)})});ro.observe(box);
 const fold=()=>el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
 // 지구 그림이 한 장이라도 뜨면 바로 보여 준다. 그전에는 이름표만 떠서 안내 글과 겹치지 않게 숨긴다
-el.style.visibility=layer.style.visibility='hidden';
-let open=false;const reveal=()=>{if(open)return;open=true;map.off('sourcedata',seen);el.style.visibility=layer.style.visibility='';onReady(true);fold()};
+el.style.opacity=0;layer.style.visibility='hidden'; // 출처 글씨는 visibility로 숨겨지지 않아 투명하게 한다
+let open=false;const reveal=()=>{if(open)return;open=true;map.off('sourcedata',seen);fold();el.style.opacity='';layer.style.visibility='';onReady(true)};
 const seen=e=>{if(e.tile&&e.tile.state==='loaded'&&(e.sourceId==='base'||e.sourceId==='nasa'))map.once('render',reveal)};
 map.on('sourcedata',seen);
 map.once('load',()=>{reveal();fold();map.once('idle',fold)});
