@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), by=Object.fromEntries(D.map(d=>[d.id,d]));
 // by 묶는 방법(cat 분류, reg 지역), pick 고른 묶음, kind 성격
 const st={by:'cat',pick:null,kind:'all'};
-let cur='el-nino', q='', globe=null, inPlace=null;
+let cur='el-nino', q='', globe=null, inPlace=null, near=[];
 const redraw=()=>globe&&globe.refresh(), focusPin=d=>globe&&globe.select(d);
 const I=(p,c='')=>`<svg class="i ${c}" viewBox="0 0 20 20" aria-hidden="true"><path d="${p}"/></svg>`, ARROW='M4 10h12M11 5l5 5-5 5', DOWN='M5 8l5 5 5-5';
 const catIcon=c=>`<svg class="i" viewBox="-1 -1 18 18" aria-hidden="true"><path d="${CATS[c].g}"/></svg>`;
@@ -35,13 +35,20 @@ function list(){
   $('#kindt').textContent=KT[st.kind];
   const name=q?`‘${$('#q').value.trim()}’`:[st.pick&&(st.by==='cat'?CATS[st.pick].n:REGIONS[st.pick][0]),st.kind!=='all'&&KIND[st.kind]].filter(Boolean).join(', ');
   $('#chip').hidden=!on;$('#chip span').textContent=`${name} ${s.length}곳`;
-  dots(s);
+  dots(s);drawNear();
+}
+/* 분포도에서 겹친 점을 누르면 그 자리의 현상을 목록으로 보여 준다 */
+const spot={};
+const around=id=>{const a=spot[id];return shown().filter(d=>Math.hypot(spot[d.id][0]-a[0],spot[d.id][1]-a[1])<14).sort((x,y)=>(regOf[y.id]===regOf[id])-(regOf[x.id]===regOf[id])).map(d=>d.id)};
+function drawNear(){
+  const s=shown();near=near.filter(i=>s.includes(by[i]));if(near.length<2)near=[];
+  $('#near').hidden=!near.length;$('#near').innerHTML=near.length?`<p>이 자리에 겹친 현상 <b>${near.length}곳</b></p>${near.map(i=>item(by[i])).join('')}`:'';
 }
 /* 분포도: 태평양을 가운데 둔 작은 세계지도에 점으로 나타낸다 */
 function drawDist(){
   const w=352,h=196,z=Math.log2(w/256),c=[(150+180)/360,.445];
   $('#dist').innerHTML=tiles(c,z,w,h,(z,x,y)=>`${GIBS}BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/${z}/${y}/${x}.jpeg`,8,2)
-   +D.map(d=>{const m=merc(d.p[0],Math.max(-78,Math.min(82,d.p[1])));let x=(m[0]-c[0]);x-=Math.round(x);const y=Math.max(8,Math.min(h-9,h/2+(m[1]-c[1])*w));return`<button data-go="${d.id}" title="${d.n}" aria-label="${d.n}, ${d.place}" style="--c:var(--${d.c});left:calc(50% + ${(x*w).toFixed(1)}px);top:${y.toFixed(1)}px"></button>`}).join('');
+   +D.map(d=>{const m=merc(d.p[0],Math.max(-78,Math.min(82,d.p[1])));let x=(m[0]-c[0]);x-=Math.round(x);const y=Math.max(8,Math.min(h-9,h/2+(m[1]-c[1])*w));spot[d.id]=[x*w,y];return`<button data-go="${d.id}" title="${d.n}" aria-label="${d.n}, ${d.place}" style="--c:var(--${d.c});left:calc(50% + ${(x*w).toFixed(1)}px);top:${y.toFixed(1)}px"></button>`}).join('');
   $('#dist').querySelectorAll('img').forEach(i=>i.onerror=()=>i.remove());
 }
 function dots(s){document.querySelectorAll('#dist button').forEach(b=>{b.classList.toggle('off',!s.some(d=>d.id===b.dataset.go));b.classList.toggle('now',b.dataset.go===cur)})}
@@ -52,7 +59,7 @@ function menu(open){
   if(globe&&globe.pad)globe.pad(open&&!narrow()?380:0);
   if(open&&!narrow())$('#q').focus({preventScroll:true});
 }
-function clearAll(){st.pick=null;st.kind='all';q='';$('#q').value='';list();panel();redraw()}
+function clearAll(){near=[];st.pick=null;st.kind='all';q='';$('#q').value='';list();panel();redraw()}
 
 const gm=d=>{const r=REAL[d.id];return r?`center=${r[1]},${r[0]}&zoom=${Math.min(18,Math.round(r[2])+3)}`:`center=${d.p[1]},${d.p[0]}&zoom=5`};
 /* 설명 칸 속 작은 위성지도: 지도 타일 그림을 이어 붙인다 */
@@ -118,7 +125,7 @@ function panel(){
 }
 function go(id,fromList){
   if(!by[id])return;
-  const d=by[id]; cur=id;
+  const d=by[id]; cur=id; if(!near.includes(id))near=[];
   if(!shown().includes(d)){st.pick=null;st.kind='all';q='';$('#q').value=''}
   list();
   panel(); redraw(); focusPin(d); bar();
@@ -128,7 +135,10 @@ function go(id,fromList){
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-sat]')&&globe&&globe.goPlace){if(!inPlace)globe.goPlace(cur);$('#stage').scrollIntoView({behavior:'smooth'})}
   const at=k=>e.target.closest(`[data-${k}]`), g=at('go'), p=at('pick'), b=at('by'), k=at('kind'), j=at('jump');
-  if(g)go(g.dataset.go,!!g.closest('#drawer'));
+  const same=g&&g.closest('#dist')?around(g.dataset.go):[];
+  if(same.length>1){near=same;drawNear();$('#near button').focus({preventScroll:true})}
+  else if(g)go(g.dataset.go,!!g.closest('#drawer'));
+  if(p||b||k)near=[];
   if(p){st.pick=st.pick===p.dataset.pick?null:p.dataset.pick;list();panel();redraw();const n=$(`[data-pick="${p.dataset.pick}"]`);if(n)n.focus({preventScroll:true})}
   if(b){st.by=b.dataset.by;st.pick=null;list();panel();redraw()}
   if(k){st.kind=k.dataset.kind;list();panel();redraw()}
@@ -141,7 +151,7 @@ $('#scrim').onclick=()=>menu(false);
 $('#all').onclick=$('#chip').onclick=clearAll;
 $('#lay').onclick=()=>{const o=$('#opts');o.hidden=!o.hidden;$('#lay').setAttribute('aria-expanded',!o.hidden)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#opts').hidden)$('#lay').click();else if($('#drawer').classList.contains('open'))$('#shut').click()}});
-$('#q').addEventListener('input',e=>{q=e.target.value.replace(/\s/g,'').toLowerCase();list();redraw()});
+$('#q').addEventListener('input',e=>{near=[];q=e.target.value.replace(/\s/g,'').toLowerCase();list();redraw()});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const s=shown();if(s.length)go(s[0].id)}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(by[h]&&h!==cur)go(h)});
 
@@ -185,8 +195,8 @@ const h0=location.hash.slice(1);if(by[h0])cur=h0;
 drawDist();list();panel();
 
 /* 지구본: 실제 지도 서버에 닿으면 실제 지도로, 아니면 예비용 지구본으로 시작 */
-// 한 곳이라도 응답하면 실제 지도를 쓴다. 느린 것과 막힌 것을 구별하려고 넉넉히 기다린다
-const reach=(...urls)=>new Promise(ok=>{let left=urls.length;setTimeout(()=>ok(false),20000);urls.forEach(u=>{const i=new Image;i.onload=()=>ok(true);i.onerror=()=>--left||ok(false);i.src=u})});
+// 두 곳 모두 막혔을 때만 예비용으로 간다. 느릴 뿐이면 저장소의 지구 그림(earth.jpg)으로 먼저 시작한다
+const reach=(...urls)=>new Promise(ok=>{let left=urls.length;setTimeout(()=>ok(true),1500);urls.forEach(u=>{const i=new Image;i.onload=()=>ok(true);i.onerror=()=>--left||ok(false);i.src=u})});
 function bar(){
   const has=globe&&globe.hasPlace&&globe.hasPlace(cur),i=inPlace&&globe.info();
   $('#real').hidden=!has;$('#real').classList.toggle('back',!!inPlace);$('#real span').textContent=inPlace?'지구본으로 돌아가기':has&&globe.hasObs(cur)?'그날의 관측 사진 보기':'실제 장소로 들어가기';

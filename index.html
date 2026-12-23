@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>지구 이상현상 지도</title>
-<meta name="description" content="지구과학 이상현상 48가지를 실제 위성지도 지구본에서 눌러 보며 배우는 사이트">
-<meta property="og:title" content="지구 이상현상 지도">
-<meta property="og:description" content="지구과학 이상현상 48가지를 실제 위성지도 지구본에서 눌러 보며 배웁니다.">
+<title>지구 이상·특이현상 지도</title>
+<meta name="description" content="지구과학 이상·특이현상 48가지를 실제 위성지도 지구본에서 눌러 보며 배우는 사이트">
+<meta property="og:title" content="지구 이상·특이현상 지도">
+<meta property="og:description" content="지구과학 이상·특이현상 48가지를 실제 위성지도 지구본에서 눌러 보며 배웁니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b4f5e'/%3E%3Cpath d='M9 8q6-3 9 1t-2 6-5 6-4-6 2-7zM20 17q5-1 5 2t-5 5z' fill='%23f3f1ea'/%3E%3Ccircle cx='21' cy='11' r='4' fill='%23ff7a59'/%3E%3C/svg%3E">
-<meta name="claude:search" content="지구과학 이상현상 48가지를 3D 지구본에 표시한 한국어 학습 사이트. 지구본을 돌려 핀을 누르면 현상이 움직이는 입체 모형으로 나타나고 원리, 수치, 기록, 오해, 탐구 질문, 출처를 읽을 수 있다. 분류 필터와 검색, 엘니뇨 단면 모형이 있다. 우주에 뜬 위성사진 지구본. 인터랙티브 지구본, 지구과학 탐구 자료.">
+<meta name="claude:search" content="지구과학 이상·특이현상 48가지를 3D 지구본에 표시한 한국어 학습 사이트. 지구본을 돌려 핀을 누르면 현상이 움직이는 입체 모형으로 나타나고 원리, 수치, 기록, 오해, 탐구 질문, 출처를 읽을 수 있다. 분류 필터와 검색, 엘니뇨 단면 모형이 있다. 우주에 뜬 위성사진 지구본. 인터랙티브 지구본, 지구과학 탐구 자료.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
 <style>
@@ -86,6 +86,9 @@ h1{font-size:20px;white-space:nowrap}
 .bar i{background:var(--c)}
 .items{padding:0 0 10px 32px}
 .items.flat{padding:4px 0 0}
+#near{margin-top:8px;border-block:1px solid var(--edge);padding:8px 0}
+#near p{padding:2px 0 4px;font-size:14px;color:var(--dim)}
+#near b{color:#fff;font-weight:600}
 .items button{display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:12px;align-items:baseline;width:100%;min-height:44px;padding:7px 10px;border:0;border-radius:7px;background:none;text-align:start;font-size:15px;line-height:1.4}
 .items button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
 .items button small{grid-column:2;color:var(--dim);font-size:13px}
@@ -176,6 +179,7 @@ h1{font-size:20px;white-space:nowrap}
 .mark.up span{left:0;top:-50px;transform:translateX(-50%)}
 .mark.down span{left:0;top:19px;transform:translateX(-50%)}
 #cap small{color:var(--dim);font-size:13px;display:block}
+#nomap button{justify-self:center;pointer-events:auto;margin-top:14px;min-height:42px;padding:0 18px;border:0;border-radius:8px;background:#eef3f3;color:var(--dark);font-size:15px;font-weight:600}
 #nomap{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:#fff;pointer-events:none}
 
 .panel{--ct:light-dark(color-mix(in srgb,var(--c) 58%,#10202a),var(--c));background:var(--panel);overflow-y:auto;display:flex;flex-direction:column;border-inline-start:1px solid var(--line);scrollbar-width:thin}
@@ -267,7 +271,8 @@ footer p+p{margin-top:8px}
   .tools{bottom:auto;top:10px;right:10px}
   #opts{bottom:auto;top:0}
   #cap{max-width:calc(100% - 20px);bottom:10px}
-  #intro{display:none}
+  header{flex-wrap:wrap;height:auto;padding-block:8px}
+  #intro{order:1;flex-basis:100%;margin:0;white-space:normal;line-height:1.5}
 }
 @media(max-width:560px){
   .out{grid-template-columns:1fr}
@@ -291,9 +296,9 @@ footer p+p{margin-top:8px}
 
 <header>
   <button id="menu" aria-expanded="false" aria-controls="drawer" aria-label="현상 찾기 메뉴"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h9"/></svg><span>현상 찾기</span></button>
-  <h1>지구 이상현상 지도</h1>
+  <h1>지구 이상·특이현상 지도</h1>
   <button id="chip" hidden aria-label="거르기 해제"><span></span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
-  <p id="intro">지구본을 끌어 돌리고 핀을 눌러 보세요</p>
+  <p id="intro">이상현상은 평소와 달라진 일, 특이현상은 그 지역의 조건 때문에 생기는 일입니다.</p>
 </header>
 
 <main>
@@ -305,6 +310,7 @@ footer p+p{margin-top:8px}
       <div class="scroller">
         <div class="dist" id="dist" role="group" aria-label="현상 분포도"></div>
         <div class="key" aria-hidden="true"><span style="--c:var(--air)">하늘</span><span style="--c:var(--ocean)">바다</span><span style="--c:var(--ground)">땅속</span><span style="--c:var(--space)">자기장</span><span style="--c:var(--form)">사막, 얼음</span></div>
+        <div class="items flat" id="near" hidden></div>
         <div class="sum"><p id="sum" aria-live="polite"></p><button id="all" hidden>전체 보기</button></div>
         <div class="seg" id="by" role="group" aria-label="묶는 방법"><button data-by="cat">분류별</button><button data-by="reg">지역별</button></div>
         <div id="list"></div>
@@ -340,21 +346,39 @@ footer p+p{margin-top:8px}
 </main>
 
 <footer class="wrap" id="about">
-  <p>각 설명의 수치는 현상마다 적어 둔 출처를 따랐고, 자료마다 값이 다르면 범위나 ‘약’으로 적었습니다. 진행 중인 엘니뇨 정보는 2026년 12월 10일 NOAA 발표 기준입니다.</p>
+  <p>일부 수치는 확인 중입니다. 진행 중인 엘니뇨 정보는 2026년 12월 10일 NOAA 발표 기준입니다.</p>
   <p>지구본 위의 모형은 원리를 보여 주는 그림으로 크기와 높이가 실제와 다르고, 색으로 칠한 구역은 대략적인 위치입니다. 지도 자료: Sentinel-2 cloudless(EOX, 수정된 코페르니쿠스 센티넬 자료 2020), NASA GIBS Blue Marble, Mapzen 지형 타일, 지명은 OpenFreeMap © OpenMapTiles, OpenStreetMap 기여자.</p>
 </footer>
 
-<script src="data.js"></script>
-<script src="detail.js"></script>
+<script>
+// 파일이 빠지거나 섞여서 시작하지 못하면 "불러오는 중"에 멈추지 않고 새로고침을 안내한다
+{const home=new URL('.',location.href).href;
+window.failStart=()=>{
+  const n=document.getElementById('nomap'),p=document.getElementById('panel');if(!n||n.dataset.fail)return;
+  n.dataset.fail=1;n.textContent='사이트를 시작하지 못했습니다. 새로고침해 주세요.';
+  const b=document.createElement('button');b.textContent='새로고침';
+  // 캐시에 남은 옛 파일까지 새로 받은 뒤 다시 연다
+  b.onclick=()=>{b.disabled=true;Promise.all([...document.scripts].filter(s=>s.src.startsWith(home)).map(s=>fetch(s.src,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())};
+  n.append(b);
+  if(!document.getElementById('capt').textContent)document.getElementById('cap').hidden=true;
+  if(!p.textContent.trim())p.innerHTML='<div class="body"><p>설명을 불러오지 못했습니다. 새로고침해 주세요.</p></div>';
+};
+addEventListener('error',e=>{
+  const s=e.target;
+  if(s&&s.tagName==='SCRIPT'?s.src.startsWith(home):e.error&&String(e.filename).startsWith(home))failStart();
+},true)}
+</script>
+<script src="data.js?v=6f536241"></script>
+<script src="detail.js?v=85c1723e"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
-<script src="effects.js"></script>
-<script src="models.js"></script>
-<script src="globe.js"></script>
-<script src="places.js"></script>
-<script src="realmap.js"></script>
-<script src="app.js"></script>
-<script>startMap()</script>
+<script src="effects.js?v=bcefb13d"></script>
+<script src="models.js?v=df82d127"></script>
+<script src="globe.js?v=b75eb495"></script>
+<script src="places.js?v=206db8d7"></script>
+<script src="realmap.js?v=76be772f"></script>
+<script src="app.js?v=26828a9f"></script>
+<script>window.startMap?startMap():failStart()</script>
 </body>
 </html>

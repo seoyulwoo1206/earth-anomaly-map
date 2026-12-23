@@ -49,7 +49,7 @@ D.push(
  y:['뇌우 속에서 비가 증발하며 공기가 차갑고 무거워집니다.','찬 공기가 땅으로 쏟아져 사방으로 퍼집니다.','퍼지는 공기의 앞머리가 마른 흙을 퍼 올려 벽을 만듭니다.'],
  e:'하부브라는 이름은 ‘불다’라는 뜻의 아랍어에서 왔습니다. 미국 애리조나 같은 건조 지역에서도 생깁니다.',
  r:[['yellow-dust','먼 곳까지 날아가는 흙먼지'],['sprites','뇌우가 만든 또 다른 현상']],
- src:[['미국기상학회 용어집','https://glossarystaging.ametsoc.net/wiki/Haboob'],['WeatherOnline','https://weatheronline.pl/reports/wind/Haboob.htm']]},
+ src:[['미국기상학회 용어집','https://glossary.ametsoc.org/wiki/haboob/'],['WeatherOnline','https://weatheronline.pl/reports/wind/Haboob.htm']]},
 {id:'lenticular',n:'렌즈구름',c:'air',p:[-121.76,46.85],place:'미국 워싱턴주 레이니어산',k:'s',s:'ok',
  f:['몇 시간씩','한자리에 머물러 보이는 시간'],
  w:'산꼭대기에 비행접시처럼 매끈한 구름이 떠 있습니다. 바람이 강한데도 구름은 움직이지 않는 것처럼 보입니다.',

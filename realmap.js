@@ -15,11 +15,13 @@ const map=new maplibregl.Map({container:el,center:start,zoom:fit()+lift(start[1]
   style:{version:8,projection:{type:'globe'},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,.9,2.4,.75,3.6,.32,6,.3,8,0],'sky-color':'#7db9e0','horizon-color':'#dcecf5','fog-color':'#dcecf5','sky-horizon-blend':.6,'fog-ground-blend':.85},
     sources:{
+      // 저장소에 넣어 둔 작은 지구 그림. NASA 사진이 늦어도 지구가 먼저 보인다
+      base:{type:'raster',tiles:[new URL('earth.jpg',location.href).href],tileSize:512,maxzoom:0},
       nasa:{type:'raster',tiles:['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'],tileSize:256,maxzoom:8,attribution:'NASA GIBS Blue Marble'},
       s2:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:15,attribution:'<a href="https://cloudless.eox.at" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020)'},
       dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:13,attribution:'지형: Mapzen Terrain Tiles'},
       names:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
-    layers:[{id:'nasa',type:'raster',source:'nasa'},
+    layers:[{id:'base',type:'raster',source:'base',paint:{'raster-fade-duration':0}},{id:'nasa',type:'raster',source:'nasa'},
       {id:'s2',type:'raster',source:'s2',minzoom:4,paint:{'raster-opacity':['interpolate',['linear'],['zoom'],4.4,0,6,1],'raster-brightness-max':1,'raster-saturation':.12,'raster-contrast':.06}},
       txt('n-sea','water_name',['in',['get','class'],['literal',['ocean','sea']]],['interpolate',['linear'],['zoom'],1,12,6,15],{c:'#a9dcf0'}),
       txt('n-country','place',['==',['get','class'],'country'],['interpolate',['linear'],['zoom'],1,11,6,16],{z:{maxzoom:8}}),
@@ -147,7 +149,12 @@ box.addEventListener('wheel',e=>{if(e.deltaY>0&&map.getZoom()<=fit()+lift(map.ge
 let t0=0;(function turnLoop(t){requestAnimationFrame(turnLoop);const dt=Math.min(.1,(t-t0)/1000||0);t0=t;if(spin&&!map.isMoving()&&map.getZoom()<5.6){const c=map.getCenter();map.jumpTo({center:[c.lng+dt*5,c.lat]})}})(0);
 const ro=new ResizeObserver(()=>{W=box.clientWidth;H=box.clientHeight;map.resize();if(!touched)map.jumpTo({zoom:fit()+lift(map.getCenter().lat)})});ro.observe(box);
 const fold=()=>el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
-map.once('load',()=>{layer.style.visibility='';onReady(true);fold();map.once('idle',fold)});layer.style.visibility='hidden';
+// 지구 그림이 한 장이라도 뜨면 바로 보여 준다. 그전에는 이름표만 떠서 안내 글과 겹치지 않게 숨긴다
+el.style.visibility=layer.style.visibility='hidden';
+let open=false;const reveal=()=>{if(open)return;open=true;map.off('sourcedata',seen);el.style.visibility=layer.style.visibility='';onReady(true);fold()};
+const seen=e=>{if(e.tile&&e.tile.state==='loaded'&&(e.sourceId==='base'||e.sourceId==='nasa'))map.once('render',reveal)};
+map.on('sourcedata',seen);
+map.once('load',()=>{reveal();fold();map.once('idle',fold)});
 map.once('style.load',()=>{ready=true;map.addLayer(layer3);if(place)setPlace(place,mode);M.build(first);P.refresh();if(!place&&current()!=='el-nino')select(D.find(d=>d.id===current()))});
 const names=v=>['n-sea','n-country','n-city','n-town','n-peak'].forEach(l=>map.setLayoutProperty(l,'visibility',v&&!(place&&/town|peak/.test(l))?'visible':'none'));
 return{refresh:()=>{P.refresh();map.triggerRepaint()},select,goPlace,hasPlace:id=>!!(REAL[id]||OBS[id]),hasObs:id=>!!OBS[id],setMode,info,
