@@ -7,7 +7,7 @@
 <meta name="description" content="지구과학 이상·특이현상 48가지를 실제 위성지도 지구본에서 눌러 보며 배우는 사이트">
 <meta property="og:title" content="지구 이상·특이현상 지도">
 <meta property="og:description" content="지구과학 이상·특이현상 48가지를 실제 위성지도 지구본에서 눌러 보며 배웁니다.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b4f5e'/%3E%3Cpath d='M9 8q6-3 9 1t-2 6-5 6-4-6 2-7zM20 17q5-1 5 2t-5 5z' fill='%23f3f1ea'/%3E%3Ccircle cx='21' cy='11' r='4' fill='%23ff7a59'/%3E%3C/svg%3E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="claude:search" content="지구과학 이상·특이현상 48가지를 3D 지구본에 표시한 한국어 학습 사이트. 지구본을 돌려 핀을 누르면 현상이 움직이는 입체 모형으로 나타나고 원리, 수치, 기록, 오해, 탐구 질문, 출처를 읽을 수 있다. 분류 필터와 검색, 엘니뇨 단면 모형이 있다. 우주에 뜬 위성사진 지구본. 인터랙티브 지구본, 지구과학 탐구 자료.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
@@ -36,7 +36,8 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px
 #menu{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 11px;border:1px solid var(--edge);border-radius:8px;background:#ffffff0a;font-size:15px;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s}
 #menu:hover{background:#ffffff17;border-color:#ffffff3d}
 #menu[aria-expanded=true]{background:#eef3f3;color:var(--dark);border-color:#eef3f3}
-h1{font-size:20px;white-space:nowrap}
+h1{display:flex;align-items:center;gap:10px;font-size:20px;white-space:nowrap}
+h1 img{width:46px;height:46px;flex:none}
 #intro{margin-inline-start:auto;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chip{display:flex;align-items:center;gap:8px;min-height:36px;margin-inline-start:auto;padding:0 8px 0 14px;border:1px solid var(--edge);border-radius:18px;background:none;font-size:14px;white-space:nowrap}
 #chip[hidden]{display:none}
@@ -277,7 +278,8 @@ footer p+p{margin-top:8px}
 @media(max-width:560px){
   .out{grid-template-columns:1fr}
   header{gap:12px;padding-inline-end:12px}
-  h1{font-size:18px}
+  h1{gap:8px;font-size:18px}
+  h1 img{width:40px;height:40px}
   #chip{padding:0 6px 0 10px;overflow:hidden}
   #chip span{overflow:hidden;text-overflow:ellipsis}
   #menu span{display:none}
@@ -296,7 +298,7 @@ footer p+p{margin-top:8px}
 
 <header>
   <button id="menu" aria-expanded="false" aria-controls="drawer" aria-label="현상 찾기 메뉴"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h9"/></svg><span>현상 찾기</span></button>
-  <h1>지구 이상·특이현상 지도</h1>
+  <h1><img src="logo.webp" width="46" height="46" alt="">지구 이상·특이현상 지도</h1>
   <button id="chip" hidden aria-label="거르기 해제"><span></span><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
   <p id="intro">이상현상은 평소와 달라진 일, 특이현상은 그 지역의 조건 때문에 생기는 일입니다.</p>
 </header>
