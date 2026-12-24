@@ -6,7 +6,7 @@ const st={by:'cat',pick:null,kind:'all'};
 let cur='el-nino', q='', globe=null, inPlace=null, near=[];
 const redraw=()=>globe&&globe.refresh(), focusPin=d=>globe&&globe.select(d);
 const I=(p,c='')=>`<svg class="i ${c}" viewBox="0 0 20 20" aria-hidden="true"><path d="${p}"/></svg>`, ARROW='M4 10h12M11 5l5 5-5 5', DOWN='M5 8l5 5 5-5';
-const catIcon=c=>`<svg class="i" viewBox="-1 -1 18 18" aria-hidden="true"><path d="${CATS[c].g}"/></svg>`;
+const catIcon=c=>`<img class="ci" src="icons/${c}.webp" width="36" height="36" alt="">`;
 const regOf={};Object.entries(REGIONS).forEach(([k,[,l]])=>l.forEach(i=>regOf[i]=k));
 const text=d=>(d.n+d.place+d.w+X[d.id].l+CATS[d.c].n+REGIONS[regOf[d.id]][0]).replace(/\s/g,'').toLowerCase();
 const inKind=d=>st.kind==='all'||d.k===st.kind;

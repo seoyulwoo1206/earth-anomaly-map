@@ -17,6 +17,7 @@
 | `globe.js` | 지도 서버를 쓸 수 없을 때 나오는 예비용 지구본 |
 | `earth.jpg` | 위성사진이 늦을 때 먼저 보여 주는 작은 지구 그림(NASA Blue Marble) |
 | `logo.webp`, `icon.svg` | 제목 옆 입체 로고(NASA Blue Marble로 그림)와 탭 아이콘 |
+| `icons/` | 메뉴와 설명 창에 쓰는 분류별 입체 아이콘 다섯 가지 |
 | `jeju/index.html` | 제주 소용돌이 구름을 직접 판독하고 풍속과 비교하는 도구. 위 지도 사이트와 따로 쓴다 |
 | `tools/version.js` | `index.html`의 js 주소에 버전 값을 붙이는 도구 |
 
